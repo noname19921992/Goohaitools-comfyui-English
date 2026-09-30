@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 import { api } from "../../../scripts/api.js";
 
@@ -112,7 +113,7 @@ async function deflateBytes(bytes) {
 }
 
 async function inflateBytes(bytes) {
-    if (typeof DecompressionStream !== "function") throw new Error("当前浏览器不支持颜色层解码");
+    if (typeof DecompressionStream !== "function") throw new Error(t("当前浏览器不支持颜色层解码"));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
     return new Uint8Array(await new Response(stream).arrayBuffer());
 }
@@ -519,31 +520,31 @@ class GoohaiMaskEditor {
                 <div class="guhai-mask-output-panel">
                     <div class="guhai-mask-output-row">
                         <div class="guhai-mask-output-segment">
-                            <button class="guhai-mask-output-btn" data-output-mode="original">仅遮罩</button>
-                            <button class="guhai-mask-output-btn" data-output-mode="color">颜色叠加</button>
+                            <button class="guhai-mask-output-btn" data-output-mode="original">${t("仅遮罩")}</button>
+                            <button class="guhai-mask-output-btn" data-output-mode="color">${t("颜色叠加")}</button>
                         </div>
                     </div>
                     <div class="guhai-mask-output-row guhai-mask-output-color-row">
                         <div class="guhai-mask-output-swatches">
-                            <button class="guhai-mask-output-swatch" data-output-color="white" title="白"></button>
-                            <button class="guhai-mask-output-swatch" data-output-color="red" title="红"></button>
-                            <button class="guhai-mask-output-swatch" data-output-color="orange" title="橙"></button>
-                            <button class="guhai-mask-output-swatch" data-output-color="yellow" title="黄"></button>
-                            <button class="guhai-mask-output-swatch" data-output-color="green" title="绿"></button>
-                            <button class="guhai-mask-output-swatch" data-output-color="cyan" title="青"></button>
-                            <button class="guhai-mask-output-swatch" data-output-color="blue" title="蓝"></button>
-                            <button class="guhai-mask-output-swatch" data-output-color="purple" title="紫"></button>
+                            <button class="guhai-mask-output-swatch" data-output-color="white" title="${t("白")}"></button>
+                            <button class="guhai-mask-output-swatch" data-output-color="red" title="${t("红")}"></button>
+                            <button class="guhai-mask-output-swatch" data-output-color="orange" title="${t("橙")}"></button>
+                            <button class="guhai-mask-output-swatch" data-output-color="yellow" title="${t("黄")}"></button>
+                            <button class="guhai-mask-output-swatch" data-output-color="green" title="${t("绿")}"></button>
+                            <button class="guhai-mask-output-swatch" data-output-color="cyan" title="${t("青")}"></button>
+                            <button class="guhai-mask-output-swatch" data-output-color="blue" title="${t("蓝")}"></button>
+                            <button class="guhai-mask-output-swatch" data-output-color="purple" title="${t("紫")}"></button>
                         </div>
                     </div>
                     <div class="guhai-mask-output-row guhai-mask-output-opacity-row">
                         <div class="guhai-mask-output-opacity-head">
-                            <span class="guhai-mask-output-label">透明度</span>
+                            <span class="guhai-mask-output-label">${t("透明度")}</span>
                             <span class="guhai-mask-output-value" data-output-opacity-value></span>
                         </div>
                         <input class="guhai-mask-output-range" data-output-opacity type="range" min="0" max="100" step="5" />
                     </div>
                     <label class="guhai-mask-output-check">
-                        <span>自动填充漏洞</span>
+                        <span>${t("自动填充漏洞")}</span>
                         <input data-output-fill type="checkbox" />
                         <span class="guhai-mask-output-toggle" aria-hidden="true"></span>
                     </label>
@@ -1516,7 +1517,7 @@ class GoohaiMaskEditor {
             menu.appendChild(button);
         }
         const del = document.createElement("button");
-        del.textContent = "×"; del.title = "删除连续区域";
+        del.textContent = "×"; del.title = t("删除连续区域");
         del.addEventListener("click", () => { this.modifyColorComponent(rgb, null, point, sourceName); this.closeColorContextMenu(); });
         menu.appendChild(del);
         document.body.appendChild(menu);
@@ -2543,9 +2544,9 @@ function ensureNodeToolbar(node, nodeRoot = null) {
         toolbar = document.createElement("div");
         toolbar.className = "guhai-nodes2-load-toolbar";
         toolbar.innerHTML = `
-            <button type="button" data-action="upload" title="上传图像">上传</button>
-            <button type="button" data-action="transparent" title="保留透明通道" aria-label="RGBA"></button>
-            <button type="button" data-action="mask" title="遮罩编辑">遮罩</button>
+            <button type="button" data-action="upload" title="${t("上传图像")}">${t("上传")}</button>
+            <button type="button" data-action="transparent" title="${t("保留透明通道")}" aria-label="RGBA"></button>
+            <button type="button" data-action="mask" title="${t("遮罩编辑")}">${t("遮罩")}</button>
         `;
         toolbar.addEventListener("pointerdown", (event) => {
             event.stopPropagation();
@@ -2857,7 +2858,7 @@ function refreshNodes2MaskPreviews(root = document) {
             if (!color) {
                 color = document.createElement("img");
                 color.dataset.guhaiNodes2Color = "true";
-                color.alt = "遮罩颜色叠加预览";
+                color.alt = t("遮罩颜色叠加预览");
                 color.draggable = false;
                 color.className = img.className;
                 color.style.zIndex = "2";
@@ -2890,7 +2891,7 @@ function refreshNodes2MaskPreviews(root = document) {
         if (!original) {
             original = document.createElement("img");
             original.dataset.guhaiNodes2Original = "true";
-            original.alt = "遮罩原图预览";
+            original.alt = t("遮罩原图预览");
             original.draggable = false;
             original.className = img.className;
             parent.insertBefore(original, img);
@@ -2901,7 +2902,7 @@ function refreshNodes2MaskPreviews(root = document) {
         if (!green) {
             green = document.createElement("img");
             green.dataset.guhaiNodes2Green = "true";
-            green.alt = "遮罩绿色叠加";
+            green.alt = t("遮罩绿色叠加");
             green.draggable = false;
             green.className = img.className;
             green.style.filter = "brightness(0) saturate(100%) invert(72%) sepia(64%) saturate(550%) hue-rotate(93deg) brightness(92%) contrast(91%)";
@@ -2915,7 +2916,7 @@ function refreshNodes2MaskPreviews(root = document) {
         if (!masked) {
             masked = document.createElement("img");
             masked.dataset.guhaiNodes2Masked = "true";
-            masked.alt = "遮罩透明预览";
+            masked.alt = t("遮罩透明预览");
             masked.draggable = false;
             masked.className = img.className;
             masked.style.zIndex = "2";
@@ -3470,7 +3471,7 @@ function openEditorForNode(node) {
             const pending = Promise.resolve(saveTask).then(({ value, previewDataUrl, previewTask, outputState }) => {
                 targetNode = currentNode();
                 const targetWidget = findImageWidget(targetNode);
-                if (!targetWidget) throw new Error("加载图像节点已不存在");
+                if (!targetWidget) throw new Error(t("加载图像节点已不存在"));
                 targetNode.properties ||= {};
                 if (outputState) targetNode.properties.guhaiMaskOutputState = outputState;
                 targetWidget.value = value;

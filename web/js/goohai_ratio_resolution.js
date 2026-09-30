@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
 // 比例与分辨率：控件按当前选择动态显隐，并在输出插槽名称前显示预计尺寸。
@@ -243,16 +244,16 @@ function updateOutputNames(node, size) {
     const outputs = node.outputs || [];
     if (outputs[0]) {
         outputs[0].name = "比例";
-        outputs[0].label = "比例";
+        outputs[0].label = t("比例");
     }
     if (outputs[1]) {
         outputs[1].name = "宽度";
-        outputs[1].label = "宽度";
+        outputs[1].label = t("宽度");
         outputs[1].color = outputs[1].color_on = outputs[1].color_off = "#2aa6c2";
     }
     if (outputs[2]) {
         outputs[2].name = "高度";
-        outputs[2].label = "高度";
+        outputs[2].label = t("高度");
         outputs[2].color = outputs[2].color_on = outputs[2].color_off = "#2aa6c2";
     }
 }
@@ -265,7 +266,7 @@ function setLegacyOutputLabels(node, labelsOnly) {
         const output = outputs[index];
         if (!output) continue;
         output.name = label;
-        output.label = label;
+        output.label = t(label);
     }
 }
 
@@ -331,7 +332,7 @@ function installGlobalOutputRenderer() {
                     : 12;
                 ctx.font = `${fontSize}px ${fontFamily}`;
                 const right = node.size[0] - 10;
-                const labelWidth = ctx.measureText(label).width;
+                const labelWidth = ctx.measureText(t(label)).width;
                 ctx.fillStyle = cyan;
                 ctx.fillText(String(value), right - labelWidth - 12, y + 5);
             }
@@ -386,12 +387,12 @@ function refreshNodes2OutputLabels() {
         const labels = root.querySelectorAll(".lg-slot--output .text-node-component-slot-text");
         for (const labelElement of labels) {
             const label = labelElement.textContent.trim();
-            if (label !== "宽度" && label !== "高度") continue;
-            const value = label === "宽度" ? size?.width : size?.height;
+            if (!["宽度", "高度", t("宽度"), t("高度")].includes(label)) continue;
+            const value = (label === "宽度" || label === t("宽度")) ? size?.width : size?.height;
             const nativeSize = Number.parseFloat(getComputedStyle(labelElement).fontSize) || 14;
             labelElement.dataset.ghRatioResolutionLabel = "1";
             labelElement.dataset.ghRatioValue = size?.unknown ? "" : String(value ?? "");
-            labelElement.dataset.ghRatioName = label;
+            labelElement.dataset.ghRatioName = t(label);
             labelElement.style.setProperty("--gh-ratio-label-size", `${nativeSize}px`);
             labelElement.style.setProperty("--gh-ratio-value-size", `${Math.max(8, nativeSize - 2)}px`);
             tintNodes2OutputDot(labelElement);

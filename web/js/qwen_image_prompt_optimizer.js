@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
 const MAX_IMAGES = 10;
@@ -193,7 +194,7 @@ function sync(node) {
     for (const slot of slots) {
         if (!isImageInput(slot)) continue;
         slot.name = imageName(number);
-        slot.label = `图像 ${number + 1}`;
+        slot.label = `${t("图像")} ${number + 1}`;
         number += 1;
     }
     node.setDirtyCanvas?.(true, true);

@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
 app.registerExtension({
@@ -70,7 +71,7 @@ app.registerExtension({
                 CONDITIONING: "条件", LATENT: "Latent", INT: "整数", FLOAT: "浮点",
                 BOOLEAN: "布尔", ANY: "Any"
             };
-            const label = labelMap[detected] || detected;
+            const label = t(labelMap[detected] || detected);
             if (input) {
                 input.type = detected === "ANY" ? "*" : detected;
                 input.name = "Any";

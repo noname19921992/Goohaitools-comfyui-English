@@ -1,41 +1,52 @@
 {
-  "title": "Goohaitools-comfyui",
-  "description": "孤海ComfyUI自定义节点合集，批处理实用工具箱。",
+  "title": "Goohaitools-comfyui-English",
+  "description": "Goohai ComfyUI utility nodes with English localization for image processing, masks, ID photos, and batch workflows.",
   "author": "goohai",
-  "tags": ["孤海", "tool", "utility", "image-processing", "face-detection"],
+  "tags": [
+    "goohai",
+    "tool",
+    "utility",
+    "image-processing",
+    "face-detection",
+    "localization"
+  ],
   "install_mode": "copy",
   "files": [
     {
       "src": "nodes/*.py",
-      "dst": "custom_nodes/Goohaitools-comfyui/nodes/"
+      "dst": "custom_nodes/Goohaitools-comfyui-English/nodes/"
     },
     {
       "src": "fonts/",
-      "dst": "custom_nodes/Goohaitools-comfyui/fonts/"
+      "dst": "custom_nodes/Goohaitools-comfyui-English/fonts/"
     },
     {
       "src": "web/",
-      "dst": "custom_nodes/Goohaitools-comfyui/web/"
+      "dst": "custom_nodes/Goohaitools-comfyui-English/web/"
     },
     {
       "src": "requirements.txt",
-      "dst": "custom_nodes/Goohaitools-comfyui/"
+      "dst": "custom_nodes/Goohaitools-comfyui-English/"
     },
     {
       "src": "shape_predictor_5_face_landmarks.dat",
-      "dst": "custom_nodes/Goohaitools-comfyui/"
+      "dst": "custom_nodes/Goohaitools-comfyui-English/"
     },
     {
       "src": "__init__.py",
-      "dst": "custom_nodes/Goohaitools-comfyui/"
+      "dst": "custom_nodes/Goohaitools-comfyui-English/"
     },
     {
       "src": "extension.json",
-      "dst": "custom_nodes/Goohaitools-comfyui/"
+      "dst": "custom_nodes/Goohaitools-comfyui-English/"
     },
     {
       "src": ".gitignore",
-      "dst": "custom_nodes/Goohaitools-comfyui/"
+      "dst": "custom_nodes/Goohaitools-comfyui-English/"
+    },
+    {
+      "src": "locales/",
+      "dst": "custom_nodes/Goohaitools-comfyui-English/locales/"
     }
   ]
 }

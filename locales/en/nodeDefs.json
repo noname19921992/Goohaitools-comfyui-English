@@ -1,0 +1,3850 @@
+{
+  "孤海_ID信息": {
+    "display_name": "Goohai - ID Information",
+    "inputs": {
+      "姓名": {
+        "name": "Name"
+      },
+      "性别": {
+        "name": "Gender"
+      },
+      "民族": {
+        "name": "Ethnicity"
+      },
+      "出生日期": {
+        "name": "Date of Birth"
+      },
+      "住址": {
+        "name": "Address"
+      },
+      "证号": {
+        "name": "ID Number"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Personal Information"
+      },
+      "1": {
+        "name": "Prompt"
+      }
+    }
+  },
+  "孤海_ID证生成器": {
+    "display_name": "Goohai - ID Card Generator",
+    "inputs": {
+      "模板图": {
+        "name": "Template Image"
+      },
+      "头像": {
+        "name": "Portrait"
+      },
+      "个人信息": {
+        "name": "Personal Information"
+      },
+      "输出透明背景": {
+        "name": "Transparent Output Background"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      }
+    }
+  },
+  "KontextLoraSwitch": {
+    "display_name": "Goohai - Kontext LoRA Switch",
+    "inputs": {
+      "功能切换": {
+        "name": "Function",
+        "options": {
+          "无": "None",
+          "01_ 一键去水印": "01. Remove Watermark",
+          "02_ 老照片修复": "02. Restore Old Photo",
+          "03_ 改变角度": "03. Change Angle",
+          "04_ 留衣去人": "04. Keep Clothing, Remove Person",
+          "05_ 人像精修": "05. Portrait Retouch",
+          "06_ 万物精修": "06. Universal Retouch",
+          "07_ 万物迁移": "07. Object Transfer",
+          "08_ 脱吧脱吧": "08. Undress",
+          "09_ 去灰调色": "09. Remove Haze and Color Grade",
+          "10_ 外墙翻新": "10. Exterior Wall Renovation",
+          "11_ 印花图案提取": "11. Extract Print Pattern",
+          "12_ 孤海-产品图案提取": "12. Goohai - Extract Product Pattern",
+          "13_ 提取服装到白背景": "13. Extract Clothing onto White Background",
+          "14_ 修容瘦身": "14. Face Contour and Body Slimming",
+          "15_ 粒子转绘": "15. Particle Rendering",
+          "16_ 卸妆": "16. Remove Makeup",
+          "17_ 世界末日_电影风": "17. Cinematic Apocalypse",
+          "18_ 破损照片效果": "18. Damaged Photo Effect",
+          "19_ 可爱毛绒绒": "19. Cute Fluffy Texture",
+          "20_ 西瓜雕刻": "20. Watermelon Carving",
+          "21_ 手绘三视图": "21. Hand - drawn Three Views",
+          "22_ 摄影三视图": "22. Photographic Three Views",
+          "23_ 万物毛毡": "23. Felt Texture",
+          "24_ 服装去褶皱": "24. Remove Clothing Wrinkles",
+          "25_ 真实系细节加强": "25. Enhance Realistic Details",
+          "26_ 可爱像素风": "26. Cute Pixel Art",
+          "27_ Q版转动漫写实": "27. Chibi to Realistic Anime",
+          "28_ 照片转绘_日式插画": "28. Photo to Japanese Illustration",
+          "29_ 照片转绘_卡通": "29. Photo to Cartoon",
+          "30_ 照片转绘_油画": "30. Photo to Oil Painting",
+          "31_ 照片转绘_国画": "31. Photo to Chinese Painting",
+          "32_ 3D吉卜力": "32. 3D Ghibli Style",
+          "33_ 胶片颗粒滤镜": "33. Film Grain Filter",
+          "34_ 真实照片加噪": "34. Add Realistic Photo Noise",
+          "35_ 人像精修V2": "35. Portrait Retouch V2",
+          "36_ 多彩活力插画": "36. Vibrant Colorful Illustration",
+          "37_ 万物冰霜": "37. Frost Texture",
+          "38_ 刺绣": "38. Embroidery",
+          "39_ 万物溶图place it": "39. Blend Objects - Place It",
+          "40_ 照片转绘_吉卜力": "40. Photo to Ghibli Style",
+          "41_ 机械万物": "41. Mechanical Transformation",
+          "42_ 照片转铜像": "42. Photo to Bronze Statue",
+          "43_ 照片转绘_铅笔画": "43. Photo to Pencil Drawing",
+          "44_ 金属质感": "44. Metallic Texture",
+          "45_ 线稿转真实": "45. Line Art to Realistic Image",
+          "46_ 孤海-徽章贴": "46. Goohai - Badge Sticker",
+          "47_ 孤海-冰晶玻璃": "47. Goohai - Ice Crystal Glass",
+          "48_ 孤海-一键逆光": "48. Goohai - Backlighting",
+          "49_ 孤海-自动打光-轮廓光加强": "49. Goohai - Automatic Lighting - Stronger Rim Light",
+          "50_ 孤海-双 色球 充气": "50. Goohai - Dual Color Ball - Inflatable",
+          "51_ 孤海-双 色球 巅峰杯": "51. Goohai - Dual Color Ball - Championship Cup",
+          "52_ 孤海-失焦图像高清修复": "52. Goohai - Restore Out - of - focus Image"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "lora"
+      },
+      "1": {
+        "name": "prompt"
+      }
+    }
+  },
+  "孤海Kontext比例节点": {
+    "display_name": "Goohai - Kontext Aspect Ratio (List Only)",
+    "inputs": {
+      "比例选择": {
+        "name": "Aspect Ratio",
+        "options": {
+          "原始比例": "Original Ratio"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Ratio"
+      }
+    }
+  },
+  "孤海_kontext生图比例": {
+    "display_name": "Goohai - Kontext Aspect Ratio",
+    "inputs": {
+      "宽度": {
+        "name": "Width"
+      },
+      "高度": {
+        "name": "Height"
+      },
+      "选择尺寸": {
+        "name": "Select Size",
+        "options": {
+          "原始比例": "Original Ratio"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Width"
+      },
+      "1": {
+        "name": "Height"
+      }
+    }
+  },
+  "QwenImagePromptOptimizer": {
+    "display_name": "Qwen image 2.1 Prompt Optimizer",
+    "inputs": {
+      "用户提示词": {
+        "name": "User Prompt"
+      },
+      "文生图模型": {
+        "name": "Text-to-Image Model"
+      },
+      "图生图模型": {
+        "name": "Image-to-Image Model"
+      },
+      "视觉模型": {
+        "name": "Vision Model"
+      },
+      "输出语言": {
+        "name": "Output Language",
+        "options": {
+          "自动": "Auto",
+          "中文": "Chinese"
+        }
+      },
+      "透明背景": {
+        "name": "Transparent Background"
+      },
+      "种子值": {
+        "name": "Seed"
+      },
+      "种子模式": {
+        "name": "Seed Mode",
+        "options": {
+          "固定": "Fixed",
+          "随机": "Random"
+        }
+      },
+      "卸载模型": {
+        "name": "Unload Model",
+        "options": {
+          "自动": "Auto",
+          "保持加载": "Keep Loaded",
+          "运行后自动卸载": "Unload After Run",
+          "运行前后自动卸载": "Unload Before and After Run"
+        }
+      },
+      "图像_01": {
+        "name": "Image_01"
+      },
+      "图像_02": {
+        "name": "Image_02"
+      },
+      "图像_03": {
+        "name": "Image_03"
+      },
+      "图像_04": {
+        "name": "Image_04"
+      },
+      "图像_05": {
+        "name": "Image_05"
+      },
+      "图像_06": {
+        "name": "Image_06"
+      },
+      "图像_07": {
+        "name": "Image_07"
+      },
+      "图像_08": {
+        "name": "Image_08"
+      },
+      "图像_09": {
+        "name": "Image_09"
+      },
+      "图像_10": {
+        "name": "Image_10"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "prompt"
+      },
+      "1": {
+        "name": "json"
+      },
+      "2": {
+        "name": "Reverse Prompt"
+      }
+    }
+  },
+  "孤海Seg次序过滤": {
+    "display_name": "Goohai - Filter SEGS by Order",
+    "inputs": {
+      "Seg": {
+        "name": "Seg"
+      },
+      "优先规则": {
+        "name": "Priority Rule",
+        "options": {
+          "面积大小": "Area",
+          "宽度大小": "Width",
+          "高度大小": "Height",
+          "左右上下": "Left to Right, Top to Bottom",
+          "左右下上": "Left to Right, Bottom to Top"
+        }
+      },
+      "正反顺序": {
+        "name": "Sort Order",
+        "options": {
+          "正序": "Forward Order",
+          "反序": "Reverse Order"
+        }
+      },
+      "开始索引": {
+        "name": "Start Index"
+      },
+      "过滤数量": {
+        "name": "Filter Count"
+      },
+      "分组阈值": {
+        "name": "Grouping Threshold"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Seg"
+      },
+      "1": {
+        "name": "Mask"
+      }
+    }
+  },
+  "TextEncodeQwenImage21GH": {
+    "display_name": "Qwen Image 2.1 Text Encode GH",
+    "description": "Qwen Image 2.1 conditioning with stable reference slots and aspect - safe reference sizing.",
+    "inputs": {
+      "clip": {
+        "name": "clip"
+      },
+      "prompt": {
+        "name": "prompt"
+      },
+      "negative_prompt": {
+        "name": "negative_prompt"
+      },
+      "latent_width": {
+        "name": "latent_width"
+      },
+      "latent_height": {
+        "name": "latent_height"
+      },
+      "mode": {
+        "name": "mode",
+        "options": {
+          "裁剪": "Crop",
+          "填充": "Fill"
+        }
+      },
+      "ref_image_size": {
+        "name": "ref_image_size",
+        "options": {
+          "自动": "Auto"
+        }
+      },
+      "vae": {
+        "name": "vae"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "Local sampling mask for image 1: white regions are edited; black regions are protected."
+      },
+      "image_01": {
+        "name": "image_01"
+      },
+      "image_02": {
+        "name": "image_02"
+      },
+      "image_03": {
+        "name": "image_03"
+      },
+      "image_04": {
+        "name": "image_04"
+      },
+      "image_05": {
+        "name": "image_05"
+      },
+      "image_06": {
+        "name": "image_06"
+      },
+      "image_07": {
+        "name": "image_07"
+      },
+      "image_08": {
+        "name": "image_08"
+      },
+      "image_09": {
+        "name": "image_09"
+      },
+      "image_10": {
+        "name": "image_10"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "positive"
+      },
+      "1": {
+        "name": "negative"
+      },
+      "2": {
+        "name": "latent"
+      },
+      "3": {
+        "name": "info"
+      }
+    }
+  },
+  "RestoreQwenImage21GH": {
+    "display_name": "Restore Qwen Image 2.1 GH",
+    "description": "Removes the black canvas added by Text Encode Qwen Image 2.1 GH fill mode.",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "info": {
+        "name": "info"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image"
+      }
+    }
+  },
+  "GoohaiAnyExists": {
+    "display_name": "Any Exists (GH)",
+    "inputs": {
+      "Any": {
+        "name": "Any"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Any"
+      },
+      "1": {
+        "name": "Boolean"
+      }
+    }
+  },
+  "GoohaiRouteBlocker": {
+    "display_name": "Route Blocker",
+    "inputs": {
+      "是否阻断": {
+        "name": "Blocked"
+      },
+      "阻断模式": {
+        "name": "Block Mode",
+        "options": {
+          "仅输出空值": "Output Null Only",
+          "中断后续分支": "Block Downstream Branch"
+        }
+      },
+      "any": {
+        "name": "any"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "any"
+      }
+    }
+  },
+  "GoohaiUniversalSlider": {
+    "display_name": "Goohai Universal Slider",
+    "inputs": {
+      "值": {
+        "name": "Value"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "*"
+      }
+    }
+  },
+  "ExtractDominantColor": {
+    "display_name": "Goohai - Extract Dominant Color",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "降采样系数": {
+        "name": "Downsample Factor"
+      },
+      "颜色容差": {
+        "name": "Color Tolerance"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Dominant HEX"
+      }
+    }
+  },
+  "GoohaiAnySwitch": {
+    "display_name": "Any Switch GH",
+    "inputs": {
+      "any_01": {
+        "name": "any_01"
+      },
+      "any_02": {
+        "name": "any_02"
+      },
+      "any_03": {
+        "name": "any_03"
+      },
+      "any_04": {
+        "name": "any_04"
+      },
+      "any_05": {
+        "name": "any_05"
+      },
+      "any_06": {
+        "name": "any_06"
+      },
+      "any_07": {
+        "name": "any_07"
+      },
+      "any_08": {
+        "name": "any_08"
+      },
+      "any_09": {
+        "name": "any_09"
+      },
+      "any_10": {
+        "name": "any_10"
+      },
+      "any_11": {
+        "name": "any_11"
+      },
+      "any_12": {
+        "name": "any_12"
+      },
+      "any_13": {
+        "name": "any_13"
+      },
+      "any_14": {
+        "name": "any_14"
+      },
+      "any_15": {
+        "name": "any_15"
+      },
+      "any_16": {
+        "name": "any_16"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "any"
+      }
+    }
+  },
+  "SaveImageJPG_GH": {
+    "display_name": "Save Image JPG Goohai",
+    "description": "Save compact JPG images with configurable DPI. Filename variables: %date:yyyymmdd% (date), %time:hhmmss% (time), %INDEX% (image index), %BATCH_SIZE% (batch size), and %BATCH_INDEX% (index within batch). Example: %date:yyyymmdd%/photo_%time:hhmmss%. Absolute output paths are supported.",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "文件名前缀": {
+        "name": "Filename Prefix"
+      }
+    },
+    "outputs": {}
+  },
+  "GH_AudioVideoMerger": {
+    "display_name": "Save Video",
+    "description": "Combine an image sequence and audio into an H.264 MP4 video, optimized for speed.",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "音频": {
+        "name": "Audio"
+      },
+      "帧率": {
+        "name": "Frame Rate"
+      },
+      "编码质量": {
+        "name": "Encoding Quality",
+        "options": {
+          "最快": "Fastest",
+          "非常快": "Very Fast",
+          "快速": "Fast",
+          "标准": "Standard",
+          "高质量": "High Quality",
+          "最高质量": "Best Quality"
+        }
+      },
+      "保存视频": {
+        "name": "Save Video"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Video"
+      }
+    }
+  },
+  "RemoveBackgroundWithMask": {
+    "display_name": "Goohai - Remove Background Outside Mask",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "遮罩": {
+        "name": "Mask"
+      },
+      "遮罩填充漏洞": {
+        "name": "Fill Mask Holes"
+      },
+      "遮罩裁剪": {
+        "name": "Mask Crop"
+      },
+      "裁剪系数": {
+        "name": "Crop Factor"
+      },
+      "图像描边": {
+        "name": "Image Outline"
+      },
+      "描边颜色": {
+        "name": "Outline Color"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "RGBAImage"
+      },
+      "1": {
+        "name": "RGBImage"
+      },
+      "2": {
+        "name": "Mask"
+      }
+    }
+  },
+  "LoadImageGoohai": {
+    "display_name": "Load Image Goohai",
+    "inputs": {
+      "image": {
+        "name": "image",
+        "options": {
+          "无": "None"
+        }
+      },
+      "保留透明通道": {
+        "name": "Keep Alpha Channel"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      },
+      "2": {
+        "name": "Filename"
+      }
+    }
+  },
+  "GuHai_ImageLoaderPro": {
+    "display_name": "Goohai - Load Image Batch",
+    "inputs": {
+      "文件夹路径": {
+        "name": "Folder Path"
+      },
+      "起始索引": {
+        "name": "Start Index"
+      },
+      "加载模式": {
+        "name": "Load Mode",
+        "options": {
+          "单张模式": "Single Image",
+          "递增模式": "Increment Mode"
+        }
+      },
+      "保留透明通道": {
+        "name": "Keep Alpha Channel"
+      },
+      "包含子文件夹": {
+        "name": "Include Subfolders"
+      },
+      "显示扩展名": {
+        "name": "Show Extension"
+      },
+      "自定义扩展名": {
+        "name": "Custom Extension"
+      },
+      "重置递增": {
+        "name": "Reset Increment"
+      },
+      "seed": {
+        "name": "seed"
+      },
+      "图像筛选": {
+        "name": "Image Filter",
+        "options": {
+          "全部": "All",
+          "JPG和PNG": "JPG and PNG"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Filename"
+      },
+      "2": {
+        "name": "Image Path"
+      },
+      "3": {
+        "name": "Extension"
+      },
+      "4": {
+        "name": "Path + Filename"
+      },
+      "5": {
+        "name": "Index"
+      },
+      "6": {
+        "name": "Total Images"
+      }
+    }
+  },
+  "SingleImageLayoutNode": {
+    "display_name": "Goohai - Single Size Layout",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "相纸宽": {
+        "name": "Paper Width"
+      },
+      "相纸高": {
+        "name": "Paper Height"
+      },
+      "分辨率": {
+        "name": "Resolution"
+      },
+      "文件名": {
+        "name": "Filename"
+      },
+      "照片间距": {
+        "name": "Photo Spacing"
+      },
+      "字体": {
+        "name": "Font",
+        "options": {
+          "默认字体": "Default Font"
+        }
+      },
+      "字体大小": {
+        "name": "Font Size"
+      },
+      "描边": {
+        "name": "Outline"
+      },
+      "安全边距": {
+        "name": "Safe Margin"
+      },
+      "自动切换横竖版": {
+        "name": "Auto Portrait / Landscape"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Layout Image"
+      }
+    }
+  },
+  "孤海-图像与遮罩描边": {
+    "display_name": "Goohai - Image and Mask Outline",
+    "inputs": {
+      "单位": {
+        "name": "Unit",
+        "options": {
+          "像素": "Pixels",
+          "百分比": "Percentage"
+        }
+      },
+      "模式": {
+        "name": "Mode",
+        "options": {
+          "外部": "Outside",
+          "居中": "Center",
+          "内部": "Inside"
+        }
+      },
+      "描边宽度": {
+        "name": "Outline Width"
+      },
+      "描边颜色": {
+        "name": "Outline Color"
+      },
+      "模糊": {
+        "name": "Blur"
+      },
+      "平滑": {
+        "name": "Smoothing"
+      },
+      "输出通道": {
+        "name": "Output Channel",
+        "options": {
+          "跟随输入": "Follow Input"
+        }
+      },
+      "image": {
+        "name": "image"
+      },
+      "mask": {
+        "name": "mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      }
+    }
+  },
+  "ImageMaskPreview_Guhai": {
+    "display_name": "Image and Mask Preview Goohai",
+    "description": "Overlay a batch of mask regions and their indices on an image, with configurable colors and opacity.",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "遮罩": {
+        "name": "Mask"
+      },
+      "遮罩不透明": {
+        "name": "Mask Opacity"
+      },
+      "遮罩颜色": {
+        "name": "Mask Color"
+      },
+      "显示序号": {
+        "name": "Show Index"
+      },
+      "序号不透明": {
+        "name": "Index Opacity"
+      },
+      "序号缩放": {
+        "name": "Index Scale",
+        "options": {
+          "跟随遮罩缩放": "Scale with Mask",
+          "固定大小": "Fixed Size"
+        }
+      },
+      "字号比例": {
+        "name": "Font Scale"
+      },
+      "序号字体": {
+        "name": "Index Font"
+      },
+      "序号颜色": {
+        "name": "Index Color"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "IMAGE"
+      }
+    }
+  },
+  "孤海图像亮度比较": {
+    "display_name": "Goohai - Compare Image Brightness",
+    "inputs": {
+      "图像1": {
+        "name": "Image 1"
+      },
+      "阈值": {
+        "name": "Threshold"
+      },
+      "遮罩1": {
+        "name": "Mask 1"
+      },
+      "图像2": {
+        "name": "Image 2"
+      },
+      "遮罩2": {
+        "name": "Mask 2"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Comparison Result"
+      }
+    }
+  },
+  "ImageSaveNode_孤海": {
+    "display_name": "Goohai - Save Image (Advanced)",
+    "inputs": {
+      "图像输入": {
+        "name": "Input Image"
+      },
+      "输出路径": {
+        "name": "Output Path"
+      },
+      "文件名前缀": {
+        "name": "Filename Prefix"
+      },
+      "文件名分隔符": {
+        "name": "Filename Separator"
+      },
+      "文件名自动序号": {
+        "name": "Auto Number Filename",
+        "options": {
+          "开头": "Start",
+          "末尾": "End"
+        }
+      },
+      "文件名序号位数": {
+        "name": "Index Digits"
+      },
+      "dpi": {
+        "name": "dpi"
+      },
+      "质量": {
+        "name": "Quality"
+      },
+      "使用原始文件名": {
+        "name": "Use Original Filename"
+      },
+      "图片格式": {
+        "name": "Image Format"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Output Image"
+      }
+    }
+  },
+  "GulfSeaImageMergeMask": {
+    "display_name": "Goohai - Merge Images with Mask",
+    "inputs": {
+      "背景图": {
+        "name": "Background Image"
+      },
+      "覆盖图": {
+        "name": "Overlay Image"
+      },
+      "透明度": {
+        "name": "Opacity"
+      },
+      "遮罩扩展": {
+        "name": "Mask Expansion"
+      },
+      "模糊半径": {
+        "name": "Blur Radius"
+      },
+      "匹配图像大小": {
+        "name": "Match Image Size"
+      },
+      "遮罩": {
+        "name": "Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      }
+    }
+  },
+  "GH_ImageVideoComparer": {
+    "display_name": "Image and Video Comparer GH",
+    "description": "Compare images or videos inside the node using a slider or horizontal/vertical split views.",
+    "inputs": {
+      "media_a": {
+        "name": "media_a",
+        "tooltip": "Image or Video A (Optional)"
+      },
+      "media_b": {
+        "name": "media_b",
+        "tooltip": "Image or Video B (Optional)"
+      }
+    },
+    "outputs": {}
+  },
+  "孤海-图像嵌入": {
+    "display_name": "Goohai - Embed Image",
+    "description": "Embed an image into the background using the mask region.",
+    "inputs": {
+      "背景图": {
+        "name": "Background Image"
+      },
+      "嵌入图": {
+        "name": "Embedded Image"
+      },
+      "嵌入遮罩": {
+        "name": "Embedding Mask"
+      },
+      "嵌入方式": {
+        "name": "Embedding Mode",
+        "options": {
+          "拉伸": "Stretch",
+          "裁剪": "Crop",
+          "填充白色": "Fill White",
+          "填充黑色": "Fill Black",
+          "填充边缘色": "Fill Edge Color"
+        }
+      },
+      "嵌入到": {
+        "name": "Embed Into",
+        "options": {
+          "上层": "Top Layer",
+          "下层": "Bottom Layer"
+        }
+      },
+      "输出通道": {
+        "name": "Output Channel",
+        "options": {
+          "跟随输入": "Follow Input"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      }
+    }
+  },
+  "孤海-图像差异到遮罩": {
+    "display_name": "Goohai - Image Difference to Mask",
+    "inputs": {
+      "图像1": {
+        "name": "Image 1"
+      },
+      "图像2": {
+        "name": "Image 2"
+      },
+      "阈值": {
+        "name": "Threshold"
+      },
+      "最小区域": {
+        "name": "Minimum Area"
+      },
+      "填充漏洞": {
+        "name": "Fill Holes"
+      },
+      "遮罩扩展": {
+        "name": "Mask Expansion"
+      },
+      "遮罩羽化": {
+        "name": "Mask Feather"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "MASK"
+      }
+    }
+  },
+  "RotateImageNode": {
+    "display_name": "Goohai - Rotate Image",
+    "description": "Goohai - Rotate Image",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "旋转角度": {
+        "name": "Rotation Angle"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Rotated Image"
+      }
+    }
+  },
+  "孤海-图像添加水印": {
+    "display_name": "Goohai - Image Watermark",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "水印文本": {
+        "name": "Watermark Text"
+      },
+      "字体": {
+        "name": "Font"
+      },
+      "水印大小百分比": {
+        "name": "Watermark Size (%)"
+      },
+      "水印不透明度": {
+        "name": "Watermark Opacity"
+      },
+      "水平位置": {
+        "name": "Horizontal Position",
+        "options": {
+          "居中": "Center",
+          "靠左": "Left",
+          "靠右": "Right"
+        }
+      },
+      "垂直位置": {
+        "name": "Vertical Position",
+        "options": {
+          "居中": "Center",
+          "靠上": "Top",
+          "靠下": "Bottom"
+        }
+      },
+      "X偏移百分比": {
+        "name": "X Offset (%)"
+      },
+      "Y偏移百分比": {
+        "name": "Y Offset (%)"
+      },
+      "文字颜色": {
+        "name": "Text Color"
+      },
+      "水印平铺": {
+        "name": "Tile Watermark"
+      },
+      "水印角度": {
+        "name": "Watermark Angle"
+      },
+      "水印间距": {
+        "name": "Watermark Spacing"
+      },
+      "输出透明通道": {
+        "name": "Output Alpha Channel"
+      },
+      "水印图像": {
+        "name": "Watermark Image"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "IMAGE"
+      }
+    }
+  },
+  "孤海图像组合批次": {
+    "display_name": "Goohai - Combine Image Batches",
+    "inputs": {
+      "统一尺寸模式": {
+        "name": "Unified Size Mode",
+        "options": {
+          "裁剪": "Crop",
+          "填充": "Fill"
+        }
+      },
+      "图像1": {
+        "name": "Image 1"
+      },
+      "图像2": {
+        "name": "Image 2"
+      },
+      "图像3": {
+        "name": "Image 3"
+      },
+      "图像4": {
+        "name": "Image 4"
+      },
+      "图像5": {
+        "name": "Image 5"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image Batch"
+      },
+      "1": {
+        "name": "Boolean"
+      },
+      "2": {
+        "name": "Total Batches"
+      }
+    }
+  },
+  "图像缩放V2_孤海": {
+    "display_name": "Resize Image V2 Goohai",
+    "inputs": {
+      "宽度": {
+        "name": "Width"
+      },
+      "高度": {
+        "name": "Height"
+      },
+      "缩放方法": {
+        "name": "Resize Method",
+        "options": {
+          "按长边等比例": "Scale by Long Edge",
+          "按短边等比例": "Scale by Short Edge",
+          "自定义宽高": "Custom Width and Height"
+        }
+      },
+      "将边缩放到": {
+        "name": "Resize Edge To"
+      },
+      "缩放插值": {
+        "name": "Resize Interpolation",
+        "options": {
+          "双线性插值": "Bilinear",
+          "双三次插值": "Bicubic",
+          "区域": "Region",
+          "邻近-精确": "Nearest Exact"
+        }
+      },
+      "缩放模式": {
+        "name": "Resize Mode",
+        "options": {
+          "拉伸": "Stretch",
+          "裁剪": "Crop",
+          "填充_自定颜色": "Fill: Custom Color",
+          "填充_边框颜色": "Fill: Border Color",
+          "填充_边缘像素": "Fill: Edge Pixels",
+          "总像素_等比例": "Total Pixels (Keep Aspect Ratio)"
+        }
+      },
+      "固定方向": {
+        "name": "Fixed Orientation",
+        "options": {
+          "居中": "Center",
+          "上": "Top",
+          "下": "Bottom",
+          "左": "Left",
+          "右": "Right"
+        }
+      },
+      "执行条件": {
+        "name": "Execution Condition",
+        "options": {
+          "总是": "Always",
+          "最长边大于时": "When Long Edge Exceeds",
+          "最小边小于时": "When Short Edge Is Below"
+        }
+      },
+      "填充颜色": {
+        "name": "Fill Color"
+      },
+      "整除数": {
+        "name": "Divisor"
+      },
+      "图像": {
+        "name": "Image"
+      },
+      "遮罩": {
+        "name": "Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Width"
+      },
+      "2": {
+        "name": "Height"
+      },
+      "3": {
+        "name": "Mask"
+      }
+    }
+  },
+  "长边短边": {
+    "display_name": "Long and Short Edges",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "宽度": {
+        "name": "Width"
+      },
+      "高度": {
+        "name": "Height"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Long Edge"
+      },
+      "1": {
+        "name": "Short Edge"
+      },
+      "2": {
+        "name": "Ratio Value"
+      }
+    }
+  },
+  "孤海图像缩放按像素": {
+    "display_name": "Goohai Resize Image by Pixel Count",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "缩放方法": {
+        "name": "Resize Method",
+        "options": {
+          "按长边保持比例": "Keep Aspect Ratio by Long Edge",
+          "按短边保持比例": "Keep Aspect Ratio by Short Edge",
+          "自定义宽高": "Custom Width and Height"
+        }
+      },
+      "宽度": {
+        "name": "Width"
+      },
+      "高度": {
+        "name": "Height"
+      },
+      "将边缩放到": {
+        "name": "Resize Edge To"
+      },
+      "缩放插值": {
+        "name": "Resize Interpolation",
+        "options": {
+          "双线性插值": "Bilinear",
+          "双三次插值": "Bicubic",
+          "区域": "Region",
+          "邻近-精确": "Nearest Exact"
+        }
+      },
+      "缩放模式": {
+        "name": "Resize Mode",
+        "options": {
+          "拉伸": "Stretch",
+          "裁剪": "Crop",
+          "填充": "Fill"
+        }
+      },
+      "执行条件": {
+        "name": "Execution Condition",
+        "options": {
+          "总是": "Always",
+          "最长边大于时": "When Long Edge Exceeds",
+          "最小边小于时": "When Short Edge Is Below"
+        }
+      },
+      "启用填充色": {
+        "name": "Enable Fill Color"
+      },
+      "填充颜色": {
+        "name": "Fill Color"
+      },
+      "自适应旋转": {
+        "name": "Adaptive Rotation"
+      },
+      "整除数": {
+        "name": "Divisor"
+      },
+      "遮罩": {
+        "name": "Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Width"
+      },
+      "2": {
+        "name": "Height"
+      },
+      "3": {
+        "name": "Mask"
+      },
+      "4": {
+        "name": "Expanded Mask"
+      },
+      "5": {
+        "name": "Boolean"
+      }
+    }
+  },
+  "图像缩放范围孤海": {
+    "display_name": "Resize Image (Range) Goohai",
+    "description": "Resize images and masks to a specified size range with multiple limit modes.",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "遮罩": {
+        "name": "Mask"
+      },
+      "限制模式": {
+        "name": "Limit Mode",
+        "options": {
+          "长边": "Long Edge",
+          "短边": "Short Edge",
+          "宽度": "Width",
+          "高度": "Height",
+          "宽度与高度": "Width and Height"
+        }
+      },
+      "最小尺寸": {
+        "name": "Minimum Size"
+      },
+      "最大尺寸": {
+        "name": "Maximum Size"
+      },
+      "整除数": {
+        "name": "Divisor"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      }
+    }
+  },
+  "孤海图像裁剪按比例": {
+    "display_name": "Goohai Crop Image by Ratio",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "缩放方法": {
+        "name": "Resize Method",
+        "options": {
+          "原始像素": "Original Pixels",
+          "宽度不变": "Keep Width",
+          "高度不变": "Keep Height",
+          "总像素不变": "Keep Pixel Count"
+        }
+      },
+      "比例宽": {
+        "name": "Ratio Width"
+      },
+      "比例高": {
+        "name": "Ratio Height"
+      },
+      "缩放插值": {
+        "name": "Resize Interpolation",
+        "options": {
+          "双线性插值": "Bilinear",
+          "双三次插值": "Bicubic",
+          "区域": "Region",
+          "邻近-精确": "Nearest Exact"
+        }
+      },
+      "缩放模式": {
+        "name": "Resize Mode",
+        "options": {
+          "裁剪": "Crop",
+          "填充": "Fill"
+        }
+      },
+      "启用填充色": {
+        "name": "Enable Fill Color"
+      },
+      "填充颜色": {
+        "name": "Fill Color"
+      },
+      "自适应旋转": {
+        "name": "Adaptive Rotation"
+      },
+      "遮罩": {
+        "name": "Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Width"
+      },
+      "2": {
+        "name": "Height"
+      },
+      "3": {
+        "name": "Mask"
+      },
+      "4": {
+        "name": "Expanded Mask"
+      },
+      "5": {
+        "name": "Boolean"
+      }
+    }
+  },
+  "GohaiImageCropWithMaskProtection": {
+    "display_name": "Goohai - Crop Image (Protect Subject)",
+    "description": "Crop an image while keeping the entire protection mask region intact.",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "宽度": {
+        "name": "Width"
+      },
+      "高度": {
+        "name": "Height"
+      },
+      "保护遮罩": {
+        "name": "Protection Mask"
+      },
+      "保护扩展系数": {
+        "name": "Protection Expansion Factor"
+      },
+      "填充模式": {
+        "name": "Fill Mode",
+        "options": {
+          "白色": "White",
+          "黑色": "Black",
+          "灰色": "Gray",
+          "投影": "Drop Shadow",
+          "边框颜色": "Border Color"
+        }
+      },
+      "整除数": {
+        "name": "Divisor"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Expanded Mask"
+      },
+      "2": {
+        "name": "Expansion Enabled"
+      }
+    }
+  },
+  "孤海外补画板按目标宽高": {
+    "display_name": "Goohai - Outpaint Canvas (Target Size)",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "目标宽度": {
+        "name": "Target Width"
+      },
+      "目标高度": {
+        "name": "Target Height"
+      },
+      "左扩比例": {
+        "name": "Left Expansion Ratio"
+      },
+      "上扩比例": {
+        "name": "Top Expansion Ratio"
+      },
+      "羽化": {
+        "name": "Feather"
+      },
+      "整除数": {
+        "name": "Divisor"
+      },
+      "遮罩": {
+        "name": "Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      },
+      "2": {
+        "name": "Outpaint Exists"
+      }
+    }
+  },
+  "孤海外补画板按比例": {
+    "display_name": "Goohai - Outpaint Canvas (Ratio)",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "比例宽": {
+        "name": "Ratio Width"
+      },
+      "比例高": {
+        "name": "Ratio Height"
+      },
+      "左扩比例": {
+        "name": "Left Expansion Ratio"
+      },
+      "上扩比例": {
+        "name": "Top Expansion Ratio"
+      },
+      "羽化": {
+        "name": "Feather"
+      },
+      "整除数": {
+        "name": "Divisor"
+      },
+      "遮罩": {
+        "name": "Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      },
+      "2": {
+        "name": "Outpaint Exists"
+      }
+    }
+  },
+  "孤海外补画板按方向": {
+    "display_name": "Goohai - Outpaint Canvas (Direction)",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "单位": {
+        "name": "Unit",
+        "options": {
+          "像素": "Pixels",
+          "百分比": "Percentage"
+        }
+      },
+      "左": {
+        "name": "Left"
+      },
+      "右": {
+        "name": "Right"
+      },
+      "上": {
+        "name": "Top"
+      },
+      "下": {
+        "name": "Bottom"
+      },
+      "羽化": {
+        "name": "Feather"
+      },
+      "整除数": {
+        "name": "Divisor"
+      },
+      "遮罩": {
+        "name": "Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      },
+      "2": {
+        "name": "Outpaint Exists"
+      }
+    }
+  },
+  "MultiSizeLayoutNode_ZH": {
+    "display_name": "Goohai - Mixed Size Layout",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "单位": {
+        "name": "Unit",
+        "options": {
+          "像素": "Pixels",
+          "厘米": "cm",
+          "英寸": "inches"
+        }
+      },
+      "画布宽度": {
+        "name": "Canvas Width"
+      },
+      "画布高度": {
+        "name": "Canvas Height"
+      },
+      "分辨率": {
+        "name": "Resolution"
+      },
+      "——": {
+        "name": "——"
+      },
+      "宽度1": {
+        "name": "Width 1"
+      },
+      "高度1": {
+        "name": "Height 1"
+      },
+      "水平张数1": {
+        "name": "Columns 1"
+      },
+      "垂直张数1": {
+        "name": "Rows 1"
+      },
+      "旋转1": {
+        "name": "Rotation 1"
+      },
+      "————": {
+        "name": "————"
+      },
+      "宽度2": {
+        "name": "Width 2"
+      },
+      "高度2": {
+        "name": "Height 2"
+      },
+      "照片2排数": {
+        "name": "Photo 2 Rows"
+      },
+      "排列方向2": {
+        "name": "Layout Direction 2",
+        "options": {
+          "下": "Bottom",
+          "右": "Right"
+        }
+      },
+      "旋转2": {
+        "name": "Rotation 2"
+      },
+      "———": {
+        "name": "———"
+      },
+      "宽度3": {
+        "name": "Width 3"
+      },
+      "高度3": {
+        "name": "Height 3"
+      },
+      "照片3排数": {
+        "name": "Photo 3 Rows"
+      },
+      "排列方向3": {
+        "name": "Layout Direction 3",
+        "options": {
+          "下": "Bottom",
+          "右": "Right"
+        }
+      },
+      "旋转3": {
+        "name": "Rotation 3"
+      },
+      "—————": {
+        "name": "—————"
+      },
+      "照片间距": {
+        "name": "Photo Spacing"
+      },
+      "描边宽度": {
+        "name": "Outline Width"
+      },
+      "描边颜色": {
+        "name": "Outline Color"
+      },
+      "文件名": {
+        "name": "Filename"
+      },
+      "字体": {
+        "name": "Font",
+        "options": {
+          "默认字体": "Default Font"
+        }
+      },
+      "文字大小": {
+        "name": "Text Size"
+      },
+      "文字颜色": {
+        "name": "Text Color"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "IMAGE"
+      }
+    }
+  },
+  "MaskTopExpansion": {
+    "display_name": "Goohai Top of Head Mask",
+    "inputs": {
+      "mask": {
+        "name": "mask"
+      },
+      "X": {
+        "name": "X"
+      },
+      "Y": {
+        "name": "Y"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "new_mask"
+      }
+    }
+  },
+  "字符串按类型分隔_孤海": {
+    "display_name": "Split String by Type Goohai",
+    "inputs": {
+      "字符串": {
+        "name": "String"
+      },
+      "分隔符": {
+        "name": "Separator"
+      },
+      "分隔类型": {
+        "name": "Split Type",
+        "options": {
+          "中文+数字": "Chinese+Numbers",
+          "中文+英文": "Chinese+English",
+          "英文+数字": "English+Numbers",
+          "英文+中文": "English+Chinese",
+          "数字+中文": "Numbers+Chinese",
+          "数字+英文": "Numbers+English"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "String"
+      }
+    }
+  },
+  "GuHaiPNGAutoMask": {
+    "display_name": "Goohai Custom - PNG Auto Template",
+    "inputs": {
+      "template_image": {
+        "name": "template_image"
+      },
+      "portrait_image": {
+        "name": "portrait_image"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "IMAGE"
+      }
+    }
+  },
+  "儿童贴拼版-圆": {
+    "display_name": "Goohai Custom - Children's Sticker Layout - Round",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "尺寸": {
+        "name": "Size"
+      },
+      "保留透明通道": {
+        "name": "Keep Alpha Channel"
+      },
+      "文件名": {
+        "name": "Filename"
+      },
+      "保存路径": {
+        "name": "Save Path"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      }
+    }
+  },
+  "ChildPhotoLayoutNode": {
+    "display_name": "Goohai Custom - Children's Sticker Layout - Square",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "layout": {
+        "name": "layout"
+      },
+      "preserve_alpha": {
+        "name": "preserve_alpha"
+      },
+      "filename": {
+        "name": "filename"
+      },
+      "save_path": {
+        "name": "save_path"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image"
+      }
+    }
+  },
+  "孤海定制-儿童贴拼版-长": {
+    "display_name": "Goohai Custom - Children's Sticker Layout - Long",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "版式": {
+        "name": "Layout"
+      },
+      "保留透明通道": {
+        "name": "Keep Alpha Channel"
+      },
+      "文件名": {
+        "name": "Filename"
+      },
+      "保存路径": {
+        "name": "Save Path"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "IMAGE"
+      }
+    }
+  },
+  "GuhaiCustomChildrenStickerRound": {
+    "display_name": "Goohai Custom - Children's Sticker Template - Round",
+    "inputs": {
+      "模板样式": {
+        "name": "Template Style",
+        "options": {
+          "01_ 粉色圆形": "01. Pink Circle",
+          "02_ 蓝色圆形": "02. Blue Circle",
+          "03_ 绿色圆形": "03. Green Circle",
+          "04_ 圆形冰激凌": "04. Round Ice Cream",
+          "05_ 圆形星球": "05. Round Planet",
+          "06_ 圆形独角兽": "06. Round Unicorn",
+          "07_ 圆形飞机": "07. Round Plane",
+          "08_ 圆形飞心": "08. Round Flying Hearts",
+          "09_ 圆形花朵": "09. Round Flower",
+          "10_ 圆形热气球": "10. Round Hot Air Balloon",
+          "11_ 圆形小怪兽": "11. Round Little Monster"
+        }
+      },
+      "拼版尺寸": {
+        "name": "Layout Size",
+        "options": {
+          "2_5cm 63贴": "2.5cm 63 stickers",
+          "3_0cm 42贴": "3.0cm 42 stickers",
+          "3_5cm 35贴": "3.5cm 35 stickers",
+          "4_0cm 24贴": "4.0cm 24 stickers",
+          "5_0cm 15贴": "5.0cm 15 stickers",
+          "2_5cm 10贴": "2.5cm 10 stickers"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image Path"
+      },
+      "1": {
+        "name": "Size"
+      }
+    }
+  },
+  "GuhaiCustomChildrenStickerQuadrate": {
+    "display_name": "Goohai Custom - Children's Sticker Template - Square",
+    "inputs": {
+      "模板样式": {
+        "name": "Template Style",
+        "options": {
+          "01_ 爱心黄色": "01. Yellow Hearts",
+          "02_ 白底彩球": "02. Colorful Balls on White",
+          "03_ 纯白色": "03. Solid White",
+          "04_ 纯粉色": "04. Solid Pink",
+          "05_ 纯蓝色": "05. Solid Blue",
+          "06_ 纯绿色": "06. Solid Green",
+          "07_ 大巴车": "07. Bus",
+          "08_ 独角兽": "08. Unicorn",
+          "09_ 飞机": "09. Plane",
+          "10_ 粉色草莓": "10. Pink Strawberry",
+          "11_ 粉色女孩": "11. Pink Girl",
+          "12_ 黄色主图": "12. Yellow Main Design",
+          "13_ 蓝格子男孩": "13. Blue Plaid Boy",
+          "14_ 绿色男孩": "14. Green Boy",
+          "15_ 泡泡女孩": "15. Bubble Girl",
+          "16_ 紫钻女孩": "16. Purple Diamond Girl"
+        }
+      },
+      "拼版尺寸": {
+        "name": "Layout Size",
+        "options": {
+          "1寸 42张": "1 inch 42 copies",
+          "1寸 49张": "1 inch 49 copies",
+          "2寸 25张": "2 inch 25 copies",
+          "3寸 9张": "3 inch 9 copies",
+          "1寸 18张 + 2寸 15张": "1 inch 18 copies+ 2 inch 15 copies",
+          "（小份）1寸 14张": "(Small Sheet) 1 inch 14 copies",
+          "（小份）1寸 21张": "(Small Sheet) 1 inch 21 copies",
+          "（小份）2寸 10张": "(Small Sheet) 2 inch 10 copies",
+          "（小份）1寸 7张+2寸 5张": "(Small Sheet) 1 inch 7 copies+2 inch 5 copies"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image Path"
+      },
+      "1": {
+        "name": "Size"
+      }
+    }
+  },
+  "GuhaiCustomChildrenStickerLong": {
+    "display_name": "Goohai Custom - Children's Sticker Template - Long",
+    "inputs": {
+      "模板样式": {
+        "name": "Template Style",
+        "options": {
+          "01_ 彩虹小飞机圆+长": "01. Rainbow Plane (Round+ Long)",
+          "02_ 粉色小熊": "02. Pink Bear",
+          "03_ 粉色星星圆+长": "03. Pink Stars (Round+ Long)",
+          "04_ 黄白圆+长": "04. Yellow and White (Round+ Long)",
+          "05_ 蓝色小熊": "05. Blue Bear",
+          "06_ 绿色小熊": "06. Green Bear",
+          "07_ 绿色圆+长": "07. Green (Round+ Long)",
+          "08_ 小蜜蜂圆+长": "08. Little Bee (Round+ Long)",
+          "09_ 小太阳月亮圆+长": "09. Sun and Moon (Round+ Long)",
+          "10_ 长款爱心小屋": "10. Long Heart House",
+          "11_ 长款彩虹太阳": "11. Long Rainbow Sun",
+          "12_ 长款海船": "12. Long Sailboat",
+          "13_ 长款蝴蝶结": "13. Long Bow",
+          "14_ 长款火箭": "14. Long Rocket",
+          "15_ 长款鲸鱼": "15. Long Whale",
+          "16_ 长款马卡龙星星": "16. Long Pastel Stars",
+          "17_ 长款小房子": "17. Long Little House",
+          "18_ 长款小海狮": "18. Long Little Sea Lion",
+          "19_ 长款小鸡": "19. Long Chick",
+          "20_ 长款小兔子": "20. Long Bunny",
+          "21_ 长款小蜗牛": "21. Long Snail",
+          "22_ 长款星星": "22. Long Stars",
+          "23_ 长款樱桃": "23. Long Cherries",
+          "24_ 紫色小熊": "24. Purple Bear",
+          "25_ 紫色圆+长": "25. Purple (Round+ Long)"
+        }
+      },
+      "拼版尺寸": {
+        "name": "Layout Size",
+        "options": {
+          "小号 78贴": "Small 78 stickers",
+          "中号 60贴": "Medium 60 stickers",
+          "大号 44贴": "Large 44 stickers",
+          "特大号 30贴": "Extra Large 30 stickers",
+          "超大号 20贴": "Oversized 20 stickers",
+          "（小份） 小号 36贴": "(Small Sheet) Small 36 stickers",
+          "（小份） 中号 30贴": "(Small Sheet) Medium 30 stickers",
+          "（小份） 大号 20贴": "(Small Sheet) Large 20 stickers",
+          "（组合） 大24 + 中30": "(Mixed) Large 24+ Medium 30",
+          "（组合） 大16 + 中20 + 小24": "(Mixed) Large 16+ Medium 20+ Small 24"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image Path"
+      },
+      "1": {
+        "name": "Size"
+      }
+    }
+  },
+  "GH_18x6_Layout": {
+    "display_name": "Goohai Custom - Xie Xuzhong Layout (18 x 6)",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "画布宽mm": {
+        "name": "Canvas Width mm"
+      },
+      "画布高mm": {
+        "name": "Canvas Height mm"
+      },
+      "DPI": {
+        "name": "DPI"
+      },
+      "边框x": {
+        "name": "Border X"
+      },
+      "边框y": {
+        "name": "Border Y"
+      },
+      "logo": {
+        "name": "logo"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image"
+      }
+    }
+  },
+  "布尔孤海": {
+    "display_name": "Boolean Goohai",
+    "inputs": {
+      "开关": {
+        "name": "Switch"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Boolean"
+      }
+    }
+  },
+  "常用颜色🔵孤海": {
+    "display_name": "Common Colors 🔵Goohai",
+    "inputs": {
+      "选择颜色": {
+        "name": "Select Color",
+        "options": {
+          "白": "White",
+          "蓝": "Blue",
+          "红": "Red",
+          "黑": "Black",
+          "灰": "Gray",
+          "湖蓝": "Lake Blue",
+          "毕业蓝": "Graduation Blue",
+          "深蓝": "Navy Blue",
+          "海马体蓝": "Haimati Blue",
+          "水蓝": "Aqua Blue",
+          "司法蓝": "Judicial Blue",
+          "天真蓝": "Innocent Blue",
+          "粉蓝": "Powder Blue",
+          "浅蓝": "Light Blue",
+          "祖玛绿": "Emerald Green",
+          "果绿": "Apple Green",
+          "橄榄绿": "Olive Green",
+          "松绿": "Pine Green",
+          "抹茶绿": "Matcha Green",
+          "登记红": "Registration Red",
+          "豆沙红": "Dusty Rose",
+          "石榴红": "Pomegranate Red",
+          "正红": "True Red",
+          "粉色": "Pink",
+          "浅粉": "Light Pink",
+          "浅紫": "Light Purple",
+          "鹅黄": "Pale Yellow",
+          "奶茶": "Milk Tea",
+          "蜜瓜橙": "Melon Orange",
+          "香槟色": "Champagne",
+          "高级灰": "Elegant Gray",
+          "简灰": "Simple Gray",
+          "深灰": "Dark Gray",
+          "落日黄": "Sunset Yellow",
+          "午夜黑": "Midnight Black",
+          "自定义": "Custom"
+        }
+      },
+      "自定义颜色": {
+        "name": "Custom Color"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "T"
+      }
+    }
+  },
+  "忽略多组孤海": {
+    "display_name": "Ignore Groups Goohai",
+    "outputs": {}
+  },
+  "GuHaiParameterSummary": {
+    "display_name": "Goohai Batch Switch",
+    "inputs": {
+      "批量处理": {
+        "name": "Batch Processing"
+      },
+      "包含子文件夹": {
+        "name": "Include Subfolders"
+      },
+      "头顶比例": {
+        "name": "Headroom Ratio"
+      },
+      "人脸占比": {
+        "name": "Face Ratio"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Boolean 1"
+      },
+      "1": {
+        "name": "Boolean 2"
+      },
+      "2": {
+        "name": "Float 1"
+      },
+      "3": {
+        "name": "Float 2"
+      }
+    }
+  },
+  "GuhaiBatchProgress_孤海批处理进度条": {
+    "display_name": "Goohai Batch Progress 🐋",
+    "inputs": {
+      "total": {
+        "name": "total"
+      },
+      "current": {
+        "name": "current"
+      },
+      "background_color": {
+        "name": "background_color"
+      },
+      "progress_color": {
+        "name": "progress_color"
+      },
+      "text_color": {
+        "name": "text_color"
+      },
+      "font_size": {
+        "name": "font_size"
+      },
+      "font_name": {
+        "name": "font_name"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "IMAGE"
+      }
+    }
+  },
+  "GH_BatchLayout": {
+    "display_name": "Goohai Automatic Batch Layout",
+    "inputs": {
+      "输入文件夹路径": {
+        "name": "Input Folder Path"
+      },
+      "输出文件夹路径": {
+        "name": "Output Folder Path"
+      },
+      "图片格式筛选": {
+        "name": "Image Format Filter",
+        "options": {
+          "所有图片": "All Images"
+        }
+      },
+      "输出文件名": {
+        "name": "Output Filename"
+      },
+      "保存格式": {
+        "name": "Save Format"
+      },
+      "开启批处理": {
+        "name": "Enable Batch"
+      },
+      "包含子文件夹": {
+        "name": "Include Subfolders"
+      },
+      "单位": {
+        "name": "Unit",
+        "options": {
+          "像素": "Pixels",
+          "厘米": "cm",
+          "英寸": "inches"
+        }
+      },
+      "画布宽度": {
+        "name": "Canvas Width"
+      },
+      "画布高度": {
+        "name": "Canvas Height"
+      },
+      "分辨率": {
+        "name": "Resolution"
+      },
+      "照片宽度": {
+        "name": "Photo Width"
+      },
+      "照片高度": {
+        "name": "Photo Height"
+      },
+      "水平间距": {
+        "name": "Horizontal Spacing"
+      },
+      "垂直间距": {
+        "name": "Vertical Spacing"
+      },
+      "裁剪模式": {
+        "name": "Crop Mode",
+        "options": {
+          "居中裁剪": "Center Crop",
+          "靠上裁剪": "Top Crop",
+          "靠下裁剪": "Bottom Crop",
+          "填充": "Fill"
+        }
+      },
+      "自适应旋转": {
+        "name": "Adaptive Rotation"
+      },
+      "背景颜色": {
+        "name": "Background Color"
+      },
+      "圆角半径": {
+        "name": "Corner Radius"
+      },
+      "描边像素": {
+        "name": "Outline Pixels"
+      },
+      "描边颜色": {
+        "name": "Outline Color"
+      },
+      "显示文件名": {
+        "name": "Show Filename",
+        "options": {
+          "关闭": "Disabled",
+          "仅显示文件名": "Filename Only",
+          "文件名+扩展": "Filename + Extension",
+          "路径+文件名": "Path + Filename",
+          "路径+文件名+扩展": "Path + Filename + Extension",
+          "仅显示路径名": "Path Only",
+          "路径名+第一张图像名": "Path + First Image Name"
+        }
+      },
+      "字体选择": {
+        "name": "Font",
+        "options": {
+          "默认": "Default"
+        }
+      },
+      "优先显示": {
+        "name": "Display Priority",
+        "options": {
+          "左": "Left",
+          "右": "Right"
+        }
+      },
+      "字体颜色": {
+        "name": "Font Color"
+      },
+      "字体大小": {
+        "name": "Font Size"
+      },
+      "安全边距": {
+        "name": "Safe Margin"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Completion Report"
+      }
+    }
+  },
+  "孤海-提取代号定制": {
+    "display_name": "Goohai - Extract Code (Custom)",
+    "inputs": {
+      "文本": {
+        "name": "Text"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Code"
+      }
+    }
+  },
+  "GH_EffectSwitcher": {
+    "display_name": "Goohai - Effect Switch",
+    "inputs": {
+      "效果选择": {
+        "name": "Effect",
+        "options": {
+          "相似度较高": "High Similarity",
+          "面部微美颜": "Subtle Face Retouch",
+          "随机效果": "Random Effect"
+        }
+      },
+      "固定此效果": {
+        "name": "Keep This Effect"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Integer"
+      }
+    }
+  },
+  "数学运算_孤海": {
+    "display_name": "Math Expression Goohai",
+    "inputs": {
+      "值1": {
+        "name": "Value 1"
+      },
+      "值2": {
+        "name": "Value 2"
+      },
+      "a": {
+        "name": "a"
+      },
+      "b": {
+        "name": "b"
+      },
+      "c": {
+        "name": "c"
+      },
+      "d": {
+        "name": "d"
+      },
+      "f": {
+        "name": "f"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Integer 1"
+      },
+      "1": {
+        "name": "Float 1"
+      },
+      "2": {
+        "name": "Integer 2"
+      },
+      "3": {
+        "name": "Float 2"
+      },
+      "4": {
+        "name": "? Help"
+      }
+    }
+  },
+  "LoneSeaImageCounter": {
+    "display_name": "📁Goohai Count Images in Folder",
+    "inputs": {
+      "folder_path": {
+        "name": "folder_path"
+      },
+      "include_subdirs": {
+        "name": "include_subdirs"
+      },
+      "seed": {
+        "name": "seed"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image Count"
+      }
+    }
+  },
+  "孤海-文件夹数量统计": {
+    "display_name": "Goohai - Count Folders",
+    "inputs": {
+      "文件夹路径": {
+        "name": "Folder Path"
+      },
+      "seed": {
+        "name": "seed"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Folder Count"
+      }
+    }
+  },
+  "孤海-文件夹索引": {
+    "display_name": "Goohai - Folder Index",
+    "inputs": {
+      "文件夹路径": {
+        "name": "Folder Path"
+      },
+      "起始索引": {
+        "name": "Start Index"
+      },
+      "处理总数": {
+        "name": "Total Processed"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Subdirectory"
+      },
+      "1": {
+        "name": "Total Directories"
+      },
+      "2": {
+        "name": "Path"
+      }
+    }
+  },
+  "孤海根据文件名识别尺寸": {
+    "display_name": "Goohai - Size from Filename",
+    "inputs": {
+      "文件名": {
+        "name": "Filename"
+      },
+      "尺寸定义": {
+        "name": "Size Definition"
+      },
+      "单位": {
+        "name": "Unit",
+        "options": {
+          "厘米": "cm",
+          "像素": "Pixels",
+          "英寸": "inches"
+        }
+      },
+      "分辨率": {
+        "name": "Resolution"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Width"
+      },
+      "1": {
+        "name": "Height"
+      },
+      "2": {
+        "name": "Size Name"
+      },
+      "3": {
+        "name": "Canvas Width"
+      },
+      "4": {
+        "name": "Canvas Height"
+      }
+    }
+  },
+  "GoohaiRatioAndResolution": {
+    "display_name": "Ratio and Resolution",
+    "inputs": {
+      "比例": {
+        "name": "Ratio",
+        "options": {
+          "原始比例": "Original Ratio",
+          "自定义宽高": "Custom Width and Height"
+        }
+      },
+      "模式": {
+        "name": "Mode",
+        "options": {
+          "固定长边": "Fixed Long Edge",
+          "固定短边": "Fixed Short Edge",
+          "固定宽度": "Fixed Width",
+          "固定高度": "Fixed Height",
+          "总像素": "Total Pixels",
+          "长边（范围）": "Long Edge (Range)"
+        }
+      },
+      "固定边像素": {
+        "name": "Fixed Edge Pixels"
+      },
+      "百万像素": {
+        "name": "Megapixels"
+      },
+      "长边最小": {
+        "name": "Minimum Long Edge"
+      },
+      "长边最大": {
+        "name": "Maximum Long Edge"
+      },
+      "自定宽度": {
+        "name": "Custom Width"
+      },
+      "自定高度": {
+        "name": "Custom Height"
+      },
+      "倍数取整": {
+        "name": "Round to Multiple"
+      },
+      "图像": {
+        "name": "Image"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Ratio"
+      },
+      "1": {
+        "name": "Width"
+      },
+      "2": {
+        "name": "Height"
+      }
+    }
+  },
+  "孤海-浮点滑条": {
+    "display_name": "Goohai - Float Slider",
+    "inputs": {
+      "数值": {
+        "name": "Value"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Float"
+      }
+    }
+  },
+  "孤海-浮点滑条 0-2": {
+    "display_name": "Goohai - Float Slider 0-2",
+    "inputs": {
+      "数值": {
+        "name": "Value"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Float"
+      }
+    }
+  },
+  "RemoveSolidBackground_孤海V2": {
+    "display_name": "Goohai - Remove Solid Background v2",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "颜色阈值": {
+        "name": "Color Threshold"
+      },
+      "边缘采样密度": {
+        "name": "Edge Sampling Density"
+      },
+      "移除扩展": {
+        "name": "Remove Extension"
+      },
+      "模糊半径": {
+        "name": "Blur Radius"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Transparent Background Image"
+      },
+      "1": {
+        "name": "Mask"
+      }
+    }
+  },
+  "结婚登记照服装_孤海": {
+    "display_name": "Marriage Photo Clothing Goohai",
+    "inputs": {
+      "服装序号": {
+        "name": "Clothing Index"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image"
+      }
+    }
+  },
+  "孤海-肤色差值": {
+    "display_name": "Goohai - Skin Tone Difference",
+    "description": "Compare the colors of two images and output a saturation-based Boolean result.",
+    "inputs": {
+      "图像1": {
+        "name": "Image 1"
+      },
+      "图像2": {
+        "name": "Image 2"
+      },
+      "颜色阈值": {
+        "name": "Color Threshold"
+      },
+      "遮罩1": {
+        "name": "Mask 1"
+      },
+      "遮罩2": {
+        "name": "Mask 2"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Color Difference"
+      },
+      "1": {
+        "name": "SBoolean Value"
+      }
+    }
+  },
+  "GuHaiAutoImageSplit": {
+    "display_name": "Goohai Auto Split Image",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "保存目录": {
+        "name": "Save Directory"
+      },
+      "水平张数": {
+        "name": "Columns"
+      },
+      "垂直张数": {
+        "name": "Rows"
+      },
+      "移除画布边缘": {
+        "name": "Remove Canvas Edges"
+      },
+      "移除描边": {
+        "name": "Remove Outline"
+      },
+      "文件名前缀": {
+        "name": "Filename Prefix"
+      },
+      "保存格式": {
+        "name": "Save Format"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Split Images"
+      }
+    }
+  },
+  "SlashConverter": {
+    "display_name": "Goohai - Convert Path Slashes",
+    "inputs": {
+      "folder_path": {
+        "name": "folder_path"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Path"
+      }
+    }
+  },
+  "GuHaiCreateAutoFolder": {
+    "display_name": "Goohai Auto Create Folder",
+    "inputs": {
+      "图片路径": {
+        "name": "Image Path"
+      },
+      "输入路径": {
+        "name": "Input Path"
+      },
+      "输出路径": {
+        "name": "Output Path"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "output_path"
+      }
+    }
+  },
+  "孤海-证件照排版（A5定制）": {
+    "display_name": "Goohai - ID Photo Layout (Custom A5)",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "尺寸选择": {
+        "name": "Size Selection",
+        "options": {
+          "小1寸 14张": "Small 1 inch 14 copies",
+          "标准1寸 12张": "Standard 1 inch 12 copies",
+          "大1寸 8张": "Large 1 inch 8 copies",
+          "小2寸 8张": "Small 2 inch 8 copies",
+          "标准2寸 8张": "Standard 2 inch 8 copies",
+          "大2寸 8张": "Large 2 inch 8 copies",
+          "小1寸 9张 + 小2寸 4张": "Small 1 inch 9 copies+ Small 2 inch 4 copies",
+          "1寸 8张 + 小2寸 4张": "1 inch 8 copies+ Small 2 inch 4 copies",
+          "1寸 8张 + 2寸 4张": "1 inch 8 copies+ 2 inch 4 copies",
+          "22x32 8张 + 31x46 4张": "22x32 8 copies+ 31x46 4 copies",
+          "1寸 8张 + 大1寸 4张": "1 inch 8 copies+ Large 1 inch 4 copies",
+          "2_4 x 3_4 + 3_3 x 4_8 无间距": "2.4 x 3.4+ 3.3 x 4.8 No Spacing",
+          "3_4 x 4_9 无间距": "3.4 x 4.9 No Spacing"
+        }
+      },
+      "DPI": {
+        "name": "DPI"
+      },
+      "描边宽度": {
+        "name": "Outline Width"
+      },
+      "描边颜色": {
+        "name": "Outline Color"
+      },
+      "文件名": {
+        "name": "Filename"
+      },
+      "字体": {
+        "name": "Font",
+        "options": {
+          "无可用字体": "No Fonts Available"
+        }
+      },
+      "文字大小": {
+        "name": "Text Size"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Layout Image"
+      },
+      "1": {
+        "name": "Size Name"
+      }
+    }
+  },
+  "IDPhotoClothingSelector_孤海": {
+    "display_name": "ID Photo Clothing and Hairstyle Goohai",
+    "inputs": {
+      "风格类型": {
+        "name": "Style Category",
+        "options": {
+          "1_ 服装_女士": "1. Clothing - Women",
+          "2_ 服装_男士": "2. Clothing - Men",
+          "3_ 服装_女童": "3. Clothing - Girls",
+          "4_ 服装_男童": "4. Clothing - Boys",
+          "5_ 服装_老年": "5. Clothing - Seniors",
+          "6_ 发型_女士": "6. Hairstyles - Women",
+          "7_ 发型_男士": "7. Hairstyles - Men"
+        }
+      },
+      "提示词输出": {
+        "name": "Prompt Output"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Prompt"
+      }
+    }
+  },
+  "SimpleIDPhotoPrompts": {
+    "display_name": "Goohai - Simple ID Photo Prompts",
+    "inputs": {
+      "构图": {
+        "name": "Composition",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "人像面部特写": "Face Close-up",
+          "上半身近景特写": "Upper Body Close-up",
+          "中近景构图": "Medium Close-up",
+          "半身构图": "Half Body Shot",
+          "七分身构图": "Three-quarter Body Shot"
+        }
+      },
+      "国籍": {
+        "name": "Nationality",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "中国": "China",
+          "日本": "Japan",
+          "韩国": "Korea",
+          "东南亚": "Southeast Asia",
+          "印度": "India",
+          "中东": "Middle East",
+          "俄罗斯": "Russia",
+          "北欧": "Northern Europe",
+          "西欧": "Western Europe",
+          "南欧": "Southern Europe",
+          "北美": "North America",
+          "南美": "South America",
+          "非洲": "Africa",
+          "原住民": "Indigenous",
+          "混血": "Mixed Heritage"
+        }
+      },
+      "性别": {
+        "name": "Gender",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "女孩": "Girl",
+          "男孩": "Boy",
+          "女人": "Woman",
+          "男人": "Man",
+          "老人": "Older Adult",
+          "老奶奶": "Older Woman",
+          "老爷爷": "Older Man",
+          "小女孩": "Young Girl",
+          "小男孩": "Young Boy",
+          "女婴儿": "Baby Girl",
+          "男婴儿": "Baby Boy"
+        }
+      },
+      "体型": {
+        "name": "Body Type",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "纤细的": "Slender",
+          "苗条的": "Slim",
+          "丰满的": "Full-figured",
+          "肌肉发达的": "Muscular",
+          "娇小的": "Petite",
+          "高挑的": "Tall",
+          "肥胖的": "Heavyset"
+        }
+      },
+      "发色": {
+        "name": "Hair Color",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "黑色": "Black",
+          "蓝黑色": "Blue Black",
+          "茶黑色": "Tea Black",
+          "深棕色": "Dark Brown",
+          "巧克力棕": "Chocolate Brown",
+          "亚麻棕": "Flax Brown",
+          "青木棕": "Ash Brown",
+          "香槟金": "Champagne Gold",
+          "酒红色": "Burgundy",
+          "莓果红": "Berry Red",
+          "橘红色": "Red Orange",
+          "奶奶灰": "Silver Gray",
+          "雾霾灰": "Haze Gray",
+          "灰紫色": "Gray Purple",
+          "蓝灰色": "Blue Gray",
+          "孔雀蓝": "Peacock Blue",
+          "樱花粉": "Cherry Blossom Pink",
+          "玫瑰粉": "Rose Pink",
+          "粉紫色": "Pink Purple",
+          "奶茶色": "Milk Tea",
+          "薰衣草紫": "Lavender",
+          "珊瑚橙": "Coral Orange",
+          "渐变色": "Gradient"
+        }
+      },
+      "发型": {
+        "name": "Hairstyle",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "飘逸长发": "Flowing Long Hair",
+          "波波头": "Bob Cut",
+          "精灵短发": "Pixie Cut",
+          "露耳短发": "Short Hair with Ears Exposed",
+          "空气刘海": "Wispy Bangs",
+          "中长发": "Medium-length Hair",
+          "锁骨发": "Collarbone-length Hair",
+          "波浪卷": "Wavy Curls",
+          "法式刘海": "French Bangs",
+          "齐刘海": "Blunt Bangs",
+          "长发": "Long Hair",
+          "大波浪": "Large Waves",
+          "黑长直": "Long Straight Black Hair",
+          "公主切": "Hime Cut",
+          "高马尾": "High Ponytail",
+          "复古背头": "Vintage Slicked-back Hair",
+          "复古卷发": "Vintage Curls",
+          "单马尾辫": "Single Ponytail",
+          "双马尾辫": "Twin Ponytails",
+          "脏辫（Dreadlocks）": "Dreadlocks",
+          "丸子头发": "Hair Bun",
+          "头包脸发型": "Face-framing Hair"
+        }
+      },
+      "服装颜色": {
+        "name": "Clothing Color",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "中性色": "Neutral Colors",
+          "黑色": "Black",
+          "白色": "White",
+          "灰色": "Gray",
+          "米色": "Beige",
+          "卡其色": "Khaki",
+          "驼色": "Camel",
+          "冷色": "Cool Colors",
+          "藏青色": "Dark Navy",
+          "天蓝色": "Sky Blue",
+          "宝蓝色": "Royal Blue",
+          "浅蓝色": "Light Blue",
+          "墨绿色": "Dark Green",
+          "军绿色": "Army Green",
+          "浅绿色": "Light Green",
+          "暖色": "Warm Colors",
+          "红色": "Red",
+          "酒红色": "Burgundy",
+          "浅红色": "Light Red",
+          "粉色": "Pink",
+          "玫粉色": "Rose Pink",
+          "浅粉色": "Light Pink",
+          "橙色": "Orange",
+          "黄色": "Yellow",
+          "浅黄色": "Light Yellow",
+          "紫色": "Purple",
+          "浅紫色": "Light Purple",
+          "深紫色": "Dark Purple",
+          "棕色": "Brown",
+          "咖啡色": "Coffee Brown",
+          "牛仔蓝": "Denim Blue",
+          "荧光色": "Neon",
+          "荧光黄": "Neon Yellow",
+          "荧光绿": "Neon Green",
+          "金色": "Gold",
+          "银色": "Silver"
+        }
+      },
+      "服装款式": {
+        "name": "Clothing Style",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "V领T恤": "V-neck T-shirt",
+          "圆领T恤": "Crew-neck T-shirt",
+          "衬衫": "Shirt",
+          "V领衬衫": "V-neck Shirt",
+          "POLO衫": "Polo Shirt",
+          "泡泡袖": "Puff Sleeves",
+          "毛衣": "Sweater",
+          "卫衣": "Hoodie",
+          "夹克": "Jacket",
+          "西装外套": "Suit Jacket",
+          "V领正装": "V-neck Formal Wear",
+          "风衣": "Trench Coat",
+          "皮衣": "Leather Jacket",
+          "羽绒服": "Down Jacket",
+          "高档婚纱": "Elegant Wedding Dress",
+          "高档礼服": "Elegant Formal Dress",
+          "马甲": "Vest",
+          "连衣裙": "Dress",
+          "牛仔衣": "Denim Jacket",
+          "军装": "Military Uniform",
+          "警服": "Police Uniform",
+          "护士服": "Nurse Uniform",
+          "厨师服": "Chef Uniform",
+          "校服": "School Uniform",
+          "白大褂": "Lab Coat",
+          "睡衣": "Pajamas",
+          "旗袍": "Qipao",
+          "包臀裙": "Pencil Skirt",
+          "背带裤": "Overalls",
+          "春装": "Spring Clothing",
+          "夏装": "Summer Clothing",
+          "秋装": "Autumn Clothing",
+          "冬装": "Winter Clothing"
+        }
+      },
+      "服饰佩饰": {
+        "name": "Clothing Accessories",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "领带": "Tie",
+          "格子领带": "Plaid Tie",
+          "斜纹领带": "Striped Tie",
+          "领结": "Bow Tie",
+          "蝴蝶结": "Bow",
+          "腰带": "Belt",
+          "围巾": "Scarf"
+        }
+      },
+      "妆容": {
+        "name": "Makeup",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "素颜": "No Makeup",
+          "淡妆": "Light Makeup",
+          "日常妆": "Everyday Makeup",
+          "清新妆": "Fresh Makeup",
+          "素颜妆": "Natural Makeup",
+          "职场妆": "Office Makeup",
+          "烟熏妆": "Smoky Makeup",
+          "晚晏妆": "Evening Makeup",
+          "新娘妆": "Bridal Makeup",
+          "舞台妆": "Stage Makeup",
+          "韩系妆": "Korean Makeup",
+          "日系妆": "Japanese Makeup",
+          "中式古典妆": "Classical Chinese Makeup",
+          "复古妆": "Vintage Makeup",
+          "欧美妆": "Western Makeup",
+          "纯欲妆": "Soft Glam Makeup"
+        }
+      },
+      "表情": {
+        "name": "Expression",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "微笑": "Smile",
+          "大笑": "Laughing",
+          "抿嘴笑": "Closed-mouth Smile",
+          "甜甜的笑容和洁白的牙齿": "Sweet Smile with White Teeth",
+          "冷漠的表情": "Neutral Expression",
+          "冷笑": "Smirk"
+        }
+      },
+      "背景色": {
+        "name": "Background Color",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "简单背景": "Simple Background",
+          "中性色": "Neutral Colors",
+          "黑色": "Black",
+          "白色": "White",
+          "灰色": "Gray",
+          "米色": "Beige",
+          "卡其色": "Khaki",
+          "驼色": "Camel",
+          "冷色": "Cool Colors",
+          "藏青色": "Dark Navy",
+          "天蓝色": "Sky Blue",
+          "宝蓝色": "Royal Blue",
+          "浅蓝色": "Light Blue",
+          "墨绿色": "Dark Green",
+          "军绿色": "Army Green",
+          "浅绿色": "Light Green",
+          "暖色": "Warm Colors",
+          "红色": "Red",
+          "酒红色": "Burgundy",
+          "浅红色": "Light Red",
+          "粉色": "Pink",
+          "玫粉色": "Rose Pink",
+          "浅粉色": "Light Pink",
+          "橙色": "Orange",
+          "黄色": "Yellow",
+          "浅黄色": "Light Yellow",
+          "紫色": "Purple",
+          "浅紫色": "Light Purple",
+          "深紫色": "Dark Purple",
+          "棕色": "Brown",
+          "咖啡色": "Coffee Brown",
+          "牛仔蓝": "Denim Blue",
+          "荧光色": "Neon",
+          "荧光黄": "Neon Yellow",
+          "荧光绿": "Neon Green",
+          "金色": "Gold",
+          "银色": "Silver"
+        }
+      },
+      "其他佩饰": {
+        "name": "Other Accessories",
+        "options": {
+          "无": "None",
+          "随机": "Random",
+          "帽子": "Hat",
+          "眼镜": "Glasses",
+          "细框眼镜": "Thin-rimmed Glasses",
+          "粗框眼镜": "Thick-rimmed Glasses",
+          "耳环": "Earrings",
+          "耳钉": "Stud Earrings",
+          "项链": "Necklace",
+          "头花": "Hair Flower",
+          "发箍": "Headband"
+        }
+      },
+      "seed": {
+        "name": "seed"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "STRING"
+      }
+    }
+  },
+  "GuHai_IDPhotoCrop": {
+    "display_name": "Goohai - ID Photo Crop",
+    "description": "Crop ID photos using MediaPipe face detection, a custom face ratio, and vertical offset. Supports face straightening and size controls. Not suited to full-body images with very small faces.",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "人脸矫正": {
+        "name": "Straighten Face"
+      },
+      "预设尺寸": {
+        "name": "Preset Size",
+        "options": {
+          "1寸（2_5 x 3_5 厘米）": "1 inch (2.5 x 3.5 cm)",
+          "大1寸（3_3 x 4_8 厘米）": "Large 1 inch (3.3 x 4.8 cm)",
+          "小2寸（3_5 x 4_5 厘米）": "Small 2 inch (3.5 x 4.5 cm)",
+          "2寸（3_5 x 4_9 厘米）": "2 inch (3.5 x 4.9 cm)",
+          "大2寸（3_5 x 5_3 厘米）": "Large 2 inch (3.5 x 5.3 cm)",
+          "3寸（5_5 x 8_5 厘米）": "3 inch (5.5 x 8.5 cm)",
+          "5寸（8_9 x 12_7 厘米）": "5 inch (8.9 x 12.7 cm)",
+          "6寸（10_1 x 15_2 厘米）": "6 inch (10.1 x 15.2 cm)",
+          "身份证社保（2_6 x 3_2 厘米）": "ID/ Social Security (2.6 x 3.2 cm)",
+          "驾驶证（2_2 x 3_2 厘米）": "Driver's License (2.2 x 3.2 cm)",
+          "日签（4_5 x 4_5 厘米）": "Japan Visa (4.5 x 4.5 cm)",
+          "美签（5_1 x 5_1 厘米）": "US Visa (5.1 x 5.1 cm)",
+          "研究生考试（3_0 x 4_0 厘米）": "Graduate Entrance Exam (3.0 x 4.0 cm)",
+          "身份证电子（358 x 441 像素 DPI: 350）": "Electronic ID Photo (358 x 441 Pixels DPI: 350)",
+          "普通话考试（390 x 567 像素 DPI: 300）": "Mandarin Exam (390 x 567 Pixels DPI: 300)",
+          "教师资格证（480 x 640 像素 DPI: 300）": "Teaching License (480 x 640 Pixels DPI: 300)",
+          "护士资格证（160 x 210 像素 DPI: 300）": "Nursing License (160 x 210 Pixels DPI: 300)",
+          "司法考试照（413 x 626 像素 DPI: 300）": "Law Exam Photo (413 x 626 Pixels DPI: 300)",
+          "执业医考照（354 x 472 像素 DPI: 300）": "Medical Licensing Exam Photo (354 x 472 Pixels DPI: 300)",
+          "自定义尺寸": "Custom Size"
+        }
+      },
+      "自定义宽": {
+        "name": "Custom Width"
+      },
+      "自定义高": {
+        "name": "Custom Height"
+      },
+      "单位": {
+        "name": "Unit",
+        "options": {
+          "厘米": "cm",
+          "像素": "Pixels"
+        }
+      },
+      "DPI": {
+        "name": "DPI"
+      },
+      "脸部大小": {
+        "name": "Face Size"
+      },
+      "垂直偏移": {
+        "name": "Vertical Offset"
+      },
+      "尺寸限制": {
+        "name": "Size Limit"
+      },
+      "填充模式": {
+        "name": "Fill Mode",
+        "options": {
+          "自定义颜色": "Custom Color",
+          "边框颜色": "Border Color"
+        }
+      },
+      "自定义填充色": {
+        "name": "Custom Fill Color"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Cropped Image"
+      },
+      "1": {
+        "name": "Outpaint Enabled"
+      },
+      "2": {
+        "name": "Expanded Mask"
+      },
+      "3": {
+        "name": "DPI"
+      }
+    }
+  },
+  "IDCardCorrectionAndComposition": {
+    "display_name": "Goohai - ID Card Straighten and Layout",
+    "inputs": {
+      "front_image": {
+        "name": "front_image"
+      },
+      "front_mask": {
+        "name": "front_mask"
+      },
+      "画布宽_cm": {
+        "name": "Canvas Width_cm"
+      },
+      "画布高_cm": {
+        "name": "Canvas Height_cm"
+      },
+      "图像间距_cm": {
+        "name": "Image Spacing (cm)"
+      },
+      "阴影大小": {
+        "name": "Shadow Size"
+      },
+      "阴影模糊": {
+        "name": "Shadow Blur"
+      },
+      "阴影不透明度": {
+        "name": "Shadow Opacity"
+      },
+      "自动对比度强度": {
+        "name": "Auto Contrast Strength"
+      },
+      "自动色调强度": {
+        "name": "Auto Tone Strength"
+      },
+      "黑白": {
+        "name": "Black and White"
+      },
+      "水印开关": {
+        "name": "Enable Watermark"
+      },
+      "水印文字": {
+        "name": "Watermark Text"
+      },
+      "水印字体": {
+        "name": "Watermark Font",
+        "options": {
+          "默认字体": "Default Font"
+        }
+      },
+      "水印大小": {
+        "name": "Watermark Size"
+      },
+      "水印颜色": {
+        "name": "Watermark Color"
+      },
+      "水印不透明度": {
+        "name": "Watermark Opacity"
+      },
+      "水印间距": {
+        "name": "Watermark Spacing"
+      },
+      "水印角度": {
+        "name": "Watermark Angle"
+      },
+      "背景色": {
+        "name": "Background Color"
+      },
+      "back_image": {
+        "name": "back_image"
+      },
+      "back_mask": {
+        "name": "back_mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "IMAGE"
+      }
+    }
+  },
+  "AlignMaskCenter_孤海": {
+    "display_name": "Goohai - Align Mask Centers",
+    "inputs": {
+      "主体遮罩": {
+        "name": "Subject Mask"
+      },
+      "参考遮罩": {
+        "name": "Reference Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Alignment Mask"
+      }
+    }
+  },
+  "孤海遮罩分析": {
+    "display_name": "Goohai - Analyze Mask",
+    "inputs": {
+      "遮罩": {
+        "name": "Mask"
+      },
+      "上扩百分比": {
+        "name": "Top Expansion (%)"
+      },
+      "下扩百分比": {
+        "name": "Bottom Expansion (%)"
+      },
+      "左扩百分比": {
+        "name": "Left Expansion (%)"
+      },
+      "右扩百分比": {
+        "name": "Right Expansion (%)"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Mask"
+      },
+      "1": {
+        "name": "Canvas Width"
+      },
+      "2": {
+        "name": "Canvas Height"
+      },
+      "3": {
+        "name": "Mask Width"
+      },
+      "4": {
+        "name": "Mask Height"
+      },
+      "5": {
+        "name": "Mask Center X"
+      },
+      "6": {
+        "name": "Mask Center Y"
+      }
+    }
+  },
+  "MaskCornerFixer": {
+    "display_name": "Goohai - Remove Rounded Mask Corners",
+    "description": "Restore square mask corners while preserving all four edges.",
+    "inputs": {
+      "mask": {
+        "name": "mask"
+      },
+      "trim_percent": {
+        "name": "trim_percent"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "MASK"
+      }
+    }
+  },
+  "孤海-遮罩对齐": {
+    "display_name": "Goohai - Align Mask v2",
+    "description": "Goohai - Align Mask",
+    "inputs": {
+      "遮罩": {
+        "name": "Mask"
+      },
+      "水平对齐": {
+        "name": "Horizontal Alignment"
+      },
+      "垂直对齐": {
+        "name": "Vertical Alignment"
+      },
+      "合并BBOX": {
+        "name": "Merge BBOX"
+      },
+      "参考遮罩": {
+        "name": "Reference Mask"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "MASK"
+      }
+    }
+  },
+  "GuHaiMaskDetect": {
+    "display_name": "Goohai Detect Mask",
+    "inputs": {
+      "遮罩": {
+        "name": "Mask"
+      },
+      "过滤最小值": {
+        "name": "Minimum Filter Value"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Mask Exists"
+      }
+    }
+  },
+  "GH_MaskGrowthBlur": {
+    "display_name": "Goohai Mask Grow and Blur by Ratio",
+    "inputs": {
+      "遮罩": {
+        "name": "Mask"
+      },
+      "生长百分比": {
+        "name": "Grow (%)"
+      },
+      "模糊百分比": {
+        "name": "Blur (%)"
+      },
+      "填充孔洞": {
+        "name": "Fill Holes"
+      },
+      "圆角模式": {
+        "name": "Corner Mode"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Mask"
+      },
+      "1": {
+        "name": "Invert Mask"
+      }
+    }
+  },
+  "孤海遮罩比例计算": {
+    "display_name": "Goohai Mask Ratio",
+    "inputs": {
+      "mask": {
+        "name": "mask"
+      },
+      "扩展百分比": {
+        "name": "Expansion (%)"
+      },
+      "模糊百分比": {
+        "name": "Blur (%)"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Grow (Integer)"
+      },
+      "1": {
+        "name": "Grow (Float)"
+      },
+      "2": {
+        "name": "Blur (Integer)"
+      },
+      "3": {
+        "name": "Blur (Float)"
+      }
+    }
+  },
+  "孤海-遮罩混合运算": {
+    "display_name": "Goohai - Mask Math",
+    "inputs": {
+      "混合模式": {
+        "name": "Blend Mode",
+        "options": {
+          "相加": "Add",
+          "相减": "Subtract",
+          "相交": "Intersection",
+          "排除": "Exclude",
+          "水平取左": "Horizontal: Left First",
+          "水平取右": "Horizontal: Right First",
+          "垂直取上": "Vertical: Top First",
+          "垂直取下": "Vertical: Bottom First"
+        }
+      },
+      "BBOX": {
+        "name": "BBOX",
+        "options": {
+          "关闭": "Disabled",
+          "原始比例": "Original Ratio",
+          "1：1长边不变": "1:1Keep Long Edge",
+          "1：1短边不变": "1:1Keep Short Edge",
+          "1：1宽度不变": "1:1Keep Width",
+          "1：1高度不变": "1:1Keep Height"
+        }
+      },
+      "对齐方式": {
+        "name": "Alignment",
+        "options": {
+          "左对齐": "Align Left",
+          "右对齐": "Align Right",
+          "居中": "Center",
+          "上对齐": "Align Top",
+          "下对齐": "Align Bottom"
+        }
+      },
+      "遮罩1": {
+        "name": "Mask 1"
+      },
+      "遮罩2": {
+        "name": "Mask 2"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Mask"
+      },
+      "1": {
+        "name": "Mask Width"
+      },
+      "2": {
+        "name": "Mask Height"
+      }
+    }
+  },
+  "GuHaiMaskCrop": {
+    "display_name": "Goohai Mask Crop",
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "mask": {
+        "name": "mask"
+      },
+      "top_extend": {
+        "name": "top_extend"
+      },
+      "bottom_extend": {
+        "name": "bottom_extend"
+      },
+      "left_extend": {
+        "name": "left_extend"
+      },
+      "right_extend": {
+        "name": "right_extend"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "cropped_image"
+      },
+      "1": {
+        "name": "boundary_mask"
+      },
+      "2": {
+        "name": "is_out_of_bounds"
+      }
+    }
+  },
+  "GH_MaskCropV2": {
+    "display_name": "Goohai - Mask Crop V2",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "遮罩": {
+        "name": "Mask"
+      },
+      "遮罩填充": {
+        "name": "Mask Fill"
+      },
+      "扩展系数上": {
+        "name": "Top Expansion Factor"
+      },
+      "扩展系数下": {
+        "name": "Bottom Expansion Factor"
+      },
+      "扩展系数左": {
+        "name": "Left Expansion Factor"
+      },
+      "扩展系数右": {
+        "name": "Right Expansion Factor"
+      },
+      "输出尺寸": {
+        "name": "Output Size",
+        "options": {
+          "原像素": "Original Pixels",
+          "原像素1：1": "Original Pixels 1:1",
+          "自定义宽高": "Custom Width and Height"
+        }
+      },
+      "自定义宽": {
+        "name": "Custom Width"
+      },
+      "自定义高": {
+        "name": "Custom Height"
+      },
+      "倍数取整": {
+        "name": "Round to Multiple"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Seam"
+      },
+      "1": {
+        "name": "Cropped Image"
+      },
+      "2": {
+        "name": "Cropped Mask"
+      }
+    }
+  },
+  "GH_CropRestore": {
+    "display_name": "Goohai - Restore Crop",
+    "inputs": {
+      "接缝": {
+        "name": "Seam"
+      },
+      "裁剪图像": {
+        "name": "Cropped Image"
+      },
+      "遮罩扩展百分比": {
+        "name": "Mask Expansion (%)"
+      },
+      "遮罩羽化百分比": {
+        "name": "Mask Feather (%)"
+      },
+      "裁剪遮罩": {
+        "name": "Cropped Mask"
+      },
+      "背景图像": {
+        "name": "Background Image"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      }
+    }
+  },
+  "GuHai_FaceAlignment": {
+    "display_name": "Goohai - Align Face",
+    "description": "Detect and align faces with MediaPipe, supporting both older (0.10.21 and earlier) and newer (0.10.30+) APIs.",
+    "inputs": {
+      "目标图": {
+        "name": "Target Image"
+      },
+      "面部置信度": {
+        "name": "Face Confidence"
+      },
+      "角度对齐": {
+        "name": "Angle Alignment"
+      },
+      "填充模式": {
+        "name": "Fill Mode",
+        "options": {
+          "自定义颜色": "Custom Color",
+          "边框颜色": "Border Color"
+        }
+      },
+      "参考图": {
+        "name": "Reference Image"
+      },
+      "自定义填充色": {
+        "name": "Custom Fill Color"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      }
+    }
+  },
+  "LoneSeaPresetSize": {
+    "display_name": "Goohai Preset Size",
+    "inputs": {
+      "预设尺寸": {
+        "name": "Preset Size",
+        "options": {
+          "1寸（2_5x3_5cm）": "1 inch (2.5x3.5cm)",
+          "大1寸（3_3x4_8cm）": "Large 1 inch (3.3x4.8cm)",
+          "小2寸（3_5x4_5cm）": "Small 2 inch (3.5x4.5cm)",
+          "2寸（3_5x4_9cm）": "2 inch (3.5x4.9cm)",
+          "大2寸（3_5x5_3cm）": "Large 2 inch (3.5x5.3cm)",
+          "3寸（5_5x8_5cm）": "3 inch (5.5x8.5cm)",
+          "5寸（8_9x12_7cm）": "5 inch (8.9x12.7cm)",
+          "6寸（10_1x15_2cm）": "6 inch (10.1x15.2cm)",
+          "身份证社保（2_6x3_2cm）": "ID/ Social Security (2.6x3.2cm)",
+          "驾驶证（2_2x3_2cm）": "Driver's License (2.2x3.2cm)",
+          "日签（4_5x4_5cm）": "Japan Visa (4.5x4.5cm)",
+          "美签（5_1x5_1cm）": "US Visa (5.1x5.1cm)",
+          "自定义尺寸": "Custom Size"
+        }
+      },
+      "dpi": {
+        "name": "dpi"
+      },
+      "自定义宽度": {
+        "name": "Custom Width"
+      },
+      "自定义高度": {
+        "name": "Custom Height"
+      },
+      "单位": {
+        "name": "Unit",
+        "options": {
+          "像素": "Pixels",
+          "厘米": "cm",
+          "英寸": "inches"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Width"
+      },
+      "1": {
+        "name": "Height"
+      },
+      "2": {
+        "name": "Resolution"
+      }
+    }
+  },
+  "ColorConverterGuhai": {
+    "display_name": "Convert Color Goohai",
+    "inputs": {
+      "色值": {
+        "name": "Color Value"
+      },
+      "转换后": {
+        "name": "Converted"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "String"
+      },
+      "1": {
+        "name": "Color Widget"
+      }
+    }
+  },
+  "取色器_孤海": {
+    "display_name": "Goohai 🎨 Color Picker",
+    "inputs": {
+      "颜色": {
+        "name": "Color"
+      },
+      "模式": {
+        "name": "Mode"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Color Widget"
+      },
+      "1": {
+        "name": "String"
+      }
+    }
+  },
+  "孤海-取色器": {
+    "display_name": "Goohai Dual Color Picker",
+    "inputs": {
+      "模式": {
+        "name": "Mode",
+        "options": {
+          "纯色": "Solid Color",
+          "上下渐变": "Vertical Gradient",
+          "中心渐变": "Radial Gradient"
+        }
+      },
+      "主色": {
+        "name": "Dominant Color"
+      },
+      "辅色": {
+        "name": "Secondary Color"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Mode"
+      },
+      "1": {
+        "name": "Dominant Color"
+      },
+      "2": {
+        "name": "Secondary Color"
+      }
+    }
+  },
+  "孤海-自定义颜色": {
+    "display_name": "Goohai - Custom Color",
+    "inputs": {
+      "宽度": {
+        "name": "Width"
+      },
+      "高度": {
+        "name": "Height"
+      },
+      "模式": {
+        "name": "Mode",
+        "options": {
+          "纯色": "Solid Color",
+          "上下渐变": "Vertical Gradient",
+          "中心渐变": "Radial Gradient"
+        }
+      },
+      "颜色1": {
+        "name": "Color 1"
+      },
+      "颜色2": {
+        "name": "Color 2"
+      },
+      "缩放": {
+        "name": "Scale"
+      },
+      "颗粒": {
+        "name": "Grain"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "IMAGE"
+      }
+    }
+  },
+  "孤海-人脸自动矫正": {
+    "display_name": "👤 Goohai - Auto Straighten Face",
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "开启人脸自动矫正": {
+        "name": "Enable Auto Face Straightening"
+      },
+      "边缘裁剪": {
+        "name": "Edge Crop"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Straightened Image"
+      }
+    }
+  }
+}

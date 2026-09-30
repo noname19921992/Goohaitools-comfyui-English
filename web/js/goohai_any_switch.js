@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
 const MAX_INPUTS = 16;
@@ -130,14 +131,14 @@ app.registerExtension({
                 slot.name = slotName(index);
                 slot.label = type === "ANY"
                     ? slot.name
-                    : `${labels[type] || type}_${slotNumber(index)}`;
+                    : `${t(labels[type] || type)}_${slotNumber(index)}`;
                 slot.type = slotType;
             });
 
             const output = this.outputs?.[0];
             if (output) {
                 output.name = "any";
-                output.label = type === "ANY" ? "any" : (labels[type] || type);
+                output.label = type === "ANY" ? "any" : t(labels[type] || type);
                 output.type = slotType;
             }
 

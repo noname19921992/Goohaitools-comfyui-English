@@ -1,231 +1,114 @@
-# Goohaitools-ComfyUI 孤海工具箱
+# Goohaitools ComfyUI English
 
-[![GitHub](https://img.shields.io/badge/GitHub-Goohaitools--comfyui-1E90FF?style=flat-square)](https://github.com/goohai/Goohaitools-comfyui)
-[![B站](https://img.shields.io/badge/B站-孤海FOTO-FF69B4?style=flat-square&logo=bilibili)](https://space.bilibili.com/1194488958)
+English | [简体中文](README.zh-CN.md)
 
-## 🎬 视频教程
+## Tutorials and workflows
 
-### 👉 [点击前往 B 站主页观看全部教程](https://space.bilibili.com/1194488958)
-
-[![B站视频教程](https://img.shields.io/badge/B站-视频教程-FF69B4?style=for-the-badge&logo=bilibili)](https://space.bilibili.com/1194488958)
-
----
-## 🧩 RunningHub 工作流
-
-### 👉 [点击访问我的 RunningHub 个人主页](https://www.runninghub.cn/user-center/1959241033525714946/webapp?inviteCode=rh-v1557)
-
-<a href="https://vibex.runninghub.cn/p/app-5b97e951de8d47aab61ce3e9731f50a9/?inviteCode=rh-v1557" target="_blank">
-  <img src="https://www.runninghub.cn/assets/images/logo.png" alt="RunningHub" height="28" align="middle" />
-  <span style="display:inline-block;margin-left:8px;font-size:15px;font-weight:600;color:#1E90FF;vertical-align:middle;">RH Vibex主页 · 在线运行AI应用</span>
-</a>
-
----
-
-孤海（Goohai）ComfyUI 实用工具集，合集包含 **70+** 个实用节点，覆盖：文件夹批处理快速读图、指定 DPI 自动保存、多功能遮罩分析与运算、人脸自动矫正/对齐、证件照 & 身份证自动扶正拼版、图像自动排版、实用前端JS、取色器、数字混合运算、证件照可视化服装发型选择等。适合证件照/写真/批处理生产等场景。
-
----
-
-## 📦 节点总览
-
-所有节点默认位于 `🔵孤海/`（即 `孤海工具箱`）分类下，少量节点按功能归入子分类：`孤海/结婚登记照`、`孤海定制`、`image` 等。
-
-### 📂 加载 & 文件夹 & 批处理
-
-| 节点名称 | 说明 |
-|---------|------|
-| **加载图像** | 增强版单图加载 |
-| **加载批次图像** | 从文件夹批量加载图像，支持批处理工作流 |
-| **📁文件夹图片统计** | 统计文件夹内图片数量 |
-| **文件夹数量统计** | 统计子文件夹数量 |
-| **文件夹索引** | 按序号读取文件夹内指定图片 |
-| **根据文件名识别尺寸** | 从文件名自动解析图像宽高 |
-| **批处理开关** | 批处理流中用于切换/汇总参数 |
-| **批处理进度条 🐋** | 批处理任务实时进度可视化 |
-| **自动新建文件夹** | 自动按规则创建输出目录 |
-| **自动切换正反斜杠** | Windows / Mac / Linux 路径斜杠自动兼容 |
-| **忽略多组** | 工作流中忽略多余分支输出 |
-| **字符串按类型分隔** | 按类型拆分混合字符串 |
-
-### 💾 保存 & 输出
-
-| 节点名称 | 说明 |
-|---------|------|
-| **保存图像JPG** | 轻量化JPG 格式保存，减少等待时间 |
-| **图像保存** | 高级图像保存（高级参数）为批处理而生 |
-
-### 📐 尺寸 & 缩放 & 裁剪
-
-| 节点名称 | 说明 |
-|---------|------|
-| **预设尺寸** | 常用尺寸快捷选项（证件照/社媒/打印等） |
-| **图像缩放V2** | 图像缩放 V2 增强版 |
-| **图像缩放按像素** | 按目标像素总数缩放 |
-| **图像缩放（范围）** | 在指定宽高范围内自适应缩放 |
-| **图像裁剪按比例** | 按宽高比裁剪 |
-| **图像裁剪（主体保护）** | 基于遮罩保护主体的智能裁剪 |
-| **图像旋转** | 图像旋转（常用角度选择） |
-| **外补画板（按目标宽高）** | 三合一外补画板 —— 按目标宽高 |
-| **外补画板（按比例）** | 三合一外补画板 —— 按比例 |
-| **外补画板（按方向）** | 三合一外补画板 —— 按方向 |
-
-### 🎨 排版 & 拼版
-
-| 节点名称 | 说明 |
-|---------|------|
-| **单尺寸排版** | 单尺寸网格/证件照排版 |
-| **多尺寸混合排版** | 不同尺寸图片混合排版 |
-| **批量自动排版** | 批量自动排版到指定纸型/DPI |
-| **身份证自动扶正拼版** | 身份证自动旋转扶正并拼版 |
-| **图像嵌入** | 将图像嵌入PNG模板指定位置（水印/相框场景） |
-
-### 🎭 遮罩（Mask）处理
-
-| 节点名称 | 说明 |
-|---------|------|
-| **遮罩检测** | 自动检测图像生成遮罩 |
-| **遮罩分析** | 输出遮罩包围盒、面积、中心等信息 |
-| **遮罩比例计算** | 计算遮罩占图像比例 |
-| **遮罩对齐v2** | 遮罩与目标位置对齐 V2 |
-| **遮罩中心对齐** | 按遮罩中心对齐 |
-| **遮罩裁剪** | 根据遮罩裁剪图像 |
-| **遮罩裁剪V2** | 通过遮罩裁剪再贴回，解决采样像素偏移问题 |
-| **裁剪恢复** | 将裁剪后的图像恢复到原坐标 |
-| **遮罩模糊生长按比例** | 遮罩按比例模糊扩张/收缩 |
-| **遮罩混合运算** | 遮罩加减乘/交并补等运算 |
-| **头顶遮罩** | 自动生成头顶扩展遮罩（证件照换装/发型场景） |
-| **遮罩圆角消除** | 消除遮罩圆角带来的黑边 |
-| **Seg次序过滤** | Seg 分割次序过滤 |
-| **图像与遮罩预览** | 图像 + 遮罩实时预览 |
-| **图像与遮罩描边** | 沿遮罩边缘绘制描边 |
-
-### 🖼️ 图像处理
-
-| 节点名称 | 说明 |
-|---------|------|
-| **图像对比 视频对比 GH** | 图像/视频滑动对比、自动双拼、左右双拼、上下双拼，支持批次选择 |
-| **保留遮罩区域移除图像背景** | 保留遮罩内区域，外部背景移除 |
-| **移除纯色背景 v2** | 自动识别并移除纯色背景 |
-| **图像合并（遮罩）** | 基于遮罩合成两张图像 |
-| **图像差异到遮罩** | 两张图像差异生成遮罩 |
-| **图像添加水印** | 批量添加文字/图片水印 |
-| **图像组合批次** | 多批次图像合并 |
-| **自动分割图像** | 根据主体/空白自动切图 |
-| **图像亮度比较** | 比较图像亮度，输出更亮/更暗分支 |
-| **肤色差值** | 计算图像肤色差异，可用于肤色一致性判断 |
-| **主色提取（多版本兼容）** | 提取图像主色调 |
-| **颜色转换** | HSV/RGB/LAB 等颜色空间互转 |
-| **常用颜色🔵孤海** | 常用颜色快捷选取 |
-| **🎨 取色器 / 孤海 取色器（双）** | 图像拾色器（单色/双色） |
-| **自定义颜色** | 自定义颜色输出 |
-
-### 👤 人脸 & 证件照
-
-| 节点名称 | 说明 |
-|---------|------|
-| **👤 人脸自动矫正** | 基于关键点自动矫正人脸角度 |
-| **面部对齐** | 双眼水平对齐，标准脸对齐 |
-| **证件照裁剪** | 按证件照规范（头肩比/位置）自动裁剪 |
-| **证件照服装发型** | 证件照服装/发型切换（内置男女士西装、马甲、衬衫、减龄上衣等几十套模板） |
-| **结婚登记照服装** | 结婚登记照服装切换模板 |
-| **证件照简易提示词** | 一键生成证件照常用提示词 |
-| **ID信息** | 身份证文字信息节点 |
-| **ID证生成器** | 身份证图片生成/排版节点 |
+The original creator's resources are primarily in Chinese:
+- [RunningHub workflows](https://www.runninghub.ai/user-center/2052600753469829122/webapp?inviteCode=rh-v1546)
+- [Youtube](www.youtube.com/@JunkunStudio)
 
 
-### 🧰 通用小工具
+An English-localized edition of Goohai's ComfyUI toolbox, with 96 registered backend nodes and custom frontend widgets. It covers image loading and batch processing, DPI-aware saving, masks, face alignment, ID photos, print layouts, colors, image/video comparison, and Qwen Image tools.
 
-| 节点名称 | 说明 |
-|---------|------|
-| **孤海万能滑条** | 通用整数/浮点滑条，动态范围 |
-| **孤海-浮点滑条 / 孤海-浮点滑条 0-2** | 浮点滑条（0–1 / 0–2） |
-| **布尔 孤海** | 布尔开关 |
-| **孤海-效果切换** | 多效果分支切换（N 选 1） |
-| **数学运算 孤海** | 加减乘除/混合数学运算/支持三元表达式 |
+## English localization
 
----
+1. Install or update this repository and restart ComfyUI.
+2. Select **English** in ComfyUI's language settings (**Comfy > Locale > Language**).
+3. Refresh the browser to reload node translations and custom widgets.
 
-## ✨ 特色能力速览
+Translations cover node titles, categories, input/output labels, dropdown options, tooltips, and custom controls such as the mask editor, clothing gallery, comparison viewer, sliders, and notes. Select Chinese and refresh to return to the original interface. Use a current ComfyUI/frontend version with support for custom-node English translations.
 
-### 📁 文件夹批处理
-- 快速加载整个文件夹图片、自动索引、自动统计
-- 配合 **批处理进度条 🐋** 直观显示当前处理进度
-- 自动新建输出目录，跨平台路径斜杠自动修正
+Localization changes display text only. Node IDs, input keys, dropdown values, processing algorithms, template filenames, and saved workflow connections stay compatible. Existing Chinese workflows can still be loaded. Generated prompts, editable prompt text, user labels, paths, and execution reports retain their original content; changing the interface language does not translate the data being processed.
 
-### 💾 智能保存
-- 支持 **JPG 指定 DPI**（打印/证件照常用 300dpi）
-- 高级保存支持自定义压缩、元数据、命名规则
+Translations follow ComfyUI's [custom-node localization format](https://docs.comfy.org/custom-nodes/i18n). Native node translations are in `locales/en/`; custom frontend text is in `web/js/goohai_i18n.js`.
 
-### 🎨 自动排版
-- **单尺寸 / 多尺寸混合 / 批量自动** 三种排版模式
-- 适配 A4/A5/6 寸等纸型，自动拼版到打印规格
-- 身份证自动扶正并排版到标准身份证模板
+## Installation
 
-### 👤 人脸 & 证件照生产流
-- 人脸检测 → 面部对齐 → 证件照裁剪 → 服装/发型替换 → 自动排版一条龙
-- 内置女士西装/马甲/衬衫/减龄上衣、结婚登记照等 **几十套服装模板**（见 `image/ID_Photo/` 目录）
-- 人脸自动矫正 + 肤色差值 + 头顶遮罩扩展，保证换装/换发型自然
+### Git clone
 
-### 🎭 遮罩全家桶
-- 检测 → 分析 → 生长 → 模糊 → 对齐 → 裁剪 → 恢复 → 混合运算，覆盖绝大部分遮罩场景
-- 主体保护裁剪、保留遮罩区域抠背景、图像差异生成遮罩等进阶能力
-
-### 🌈 颜色 & 取色
-- 取色器、常用色板、颜色空间转换、主色提取，配色/色偏校正场景常用
-
-### 🖼️ 图像/视频对比
-- 支持滑动对比、自动双拼、左右双拼、上下双拼
-- 支持图像和视频预览、视频播放/暂停及进度控制
-- 双拼模式支持 Alt+滚轮缩放、Alt+左键框内平移，视频支持全屏对比
-- 批次输入可选择前 10 张图像分别对比
-- 自动调用输入文件进行预览，无需在 temp 目录新增文件
-
----
-
-## ⚙️ 安装
-
-### 方法一：Git 克隆（推荐，便于后续更新）
+Run these commands with the Python environment used by ComfyUI:
 
 ```bash
-cd ComfyUI/custom_nodes/
-git clone https://github.com/goohai/Goohaitools-comfyui.git
-cd Goohaitools-comfyui
-pip install -r requirements.txt
+cd ComfyUI/custom_nodes
+git clone https://github.com/noname19921992/Goohaitools-comfyui-English.git
+cd Goohaitools-comfyui-English
+python -m pip install -r requirements.txt
 ```
-重启 ComfyUI 即可。
+
+For Windows portable ComfyUI, run this from the `ComfyUI_windows_portable` directory after cloning:
+
+```powershell
+.\python_embeded\python.exe -m pip install -r .\ComfyUI\custom_nodes\Goohaitools-comfyui-English\requirements.txt
+```
+
+Restart ComfyUI after installation. Avoid enabling another copy of Goohaitools at the same time: both editions intentionally use the same node IDs for workflow compatibility.
+
+### Manual installation
+
+Download the ZIP from the [current repository](https://github.com/noname19921992/Goohaitools-comfyui-English), extract it into `ComfyUI/custom_nodes/Goohaitools-comfyui-English`, install `requirements.txt` in ComfyUI's Python environment, and restart ComfyUI.
+
+### Update
+
+```bash
+cd ComfyUI/custom_nodes/Goohaitools-comfyui-English
+git pull
+python -m pip install -r requirements.txt
+```
+
+Main dependencies include OpenCV, SciPy, scikit-image, matplotlib, MediaPipe (>= 0.10.20), and dlib-bin (>= 19.24.6). The repository includes the five-landmark dlib model, `shape_predictor_5_face_landmarks.dat`. The existing requirements file uses the Tsinghua PyPI mirror.
+
+## Features
+
+Most nodes appear under **Goohai Tools**, with additional **Goohai Custom**, **Marriage Photos**, and functional subcategories. Original Chinese identifiers remain unchanged internally.
+
+| Area | Nodes and capabilities |
+| --- | --- |
+| Loading and folders | Load Image, Load Image Batch, Count Images in Folder, Count Folders, Folder Index, Size from Filename, Auto Create Folder, Convert Path Slashes. |
+| Batch processing | Batch Switch, Batch Progress, Ignore Groups, Split String by Type. |
+| Saving | Save Image JPG with configurable DPI and filename variables; Save Image (Advanced) with format, naming, metadata, and batch controls. |
+| Video | Save Video combines an image sequence and audio into H.264 MP4. |
+| Dimensions | Preset Size, Ratio and Resolution, Long Edge Short Edge, Kontext aspect ratio selectors. |
+| Resizing | Resize Image V2, Resize Image by Pixel Count, Resize Image (Range). |
+| Cropping and rotation | Crop Image by Ratio, Crop Image (Protect Subject), Rotate Image. |
+| Canvas extension | Outpaint Canvas by target size, aspect ratio, or direction. |
+| Print layouts | Single Size Layout, Mixed Size Layout, Automatic Batch Layout, ID Card Straighten and Layout. |
+| Templates | Embed Image, PNG Auto Template, round/square/long Children's Sticker Template and Layout nodes. |
+| Custom production | ID Photo Layout (Custom A5), Xie Xuzhong Layout (18 x 6), Extract Code (Custom). |
+| Mask analysis | Detect Mask, Analyze Mask, Mask Ratio, Filter SEGS by Order. |
+| Mask alignment | Align Mask v2, Align Mask Centers. |
+| Mask cropping | Mask Crop, Mask Crop V2, Restore Crop. |
+| Mask processing | Mask Grow and Blur by Ratio, Mask Math, Top of Head Mask, Remove Rounded Mask Corners. |
+| Mask display | Image and Mask Preview, Image and Mask Outline. |
+| Background removal | Remove Background Outside Mask, Remove Solid Background v2. |
+| Image processing | Merge Images with Mask, Image Difference to Mask, Image Watermark, Combine Image Batches, Auto Split Image. |
+| Image comparisons | Image and Video Comparer, Compare Image Brightness, Skin Tone Difference. |
+| Color tools | Extract Dominant Color, Convert Color, Common Colors, Color Picker, Dual Color Picker, Custom Color. |
+| Face tools | Auto Straighten Face, Align Face, ID Photo Crop. |
+| ID photos | ID Photo Clothing and Hairstyle, Marriage Photo Clothing, Simple ID Photo Prompts, ID Information, ID Card Generator. |
+| Utilities | Universal Slider, Float Slider (0–1 and 0–2), Boolean, Effect Switch, Math Expression. |
+| Routing | Any Switch, Any Exists, Route Blocker. |
+| Model tools | Kontext LoRA Switch, Qwen Image 2.1 Prompt Optimizer, Qwen Image 2.1 Text Encode GH, Restore Qwen Image 2.1 GH. |
+
+### Batch and print workflows
+
+Load an entire folder, select images by index, track progress, and create output directories automatically. JPG saving supports a specified DPI, such as 300 DPI for printing. Layout tools support single-size, mixed-size, and automatic batch arrangements with configurable paper dimensions and spacing.
+
+### Face and ID photo workflows
+
+Combine face detection, alignment, ID photo cropping, clothing/hairstyle prompts, and print layout nodes. Clothing and hairstyle assets are stored in `image/ID_Photo/`. Their original filenames and prompt contents are preserved. Top of Head Mask and Skin Tone Difference support related editing workflows.
+
+### Image and video comparison
+
+Use slider, automatic split, horizontal split, or vertical split views. The viewer supports video playback, seeking, fullscreen viewing, and batch image selection (up to the first 10 images). In split views, use **Alt + mouse wheel** to zoom and **Alt + left-drag** to pan. It previews source files without creating additional temporary copies.
+
+## Frontend widgets
+
+The `web/js/` directory includes the Boolean toggle, Goohai Note, color pickers, universal slider, group controls, mask editor, image/video viewer, and clothing galleries. These controls use the ComfyUI language setting. Refresh after changing languages so existing dialogs and menus are recreated in the selected language.
 
 
-### 方法二：手动下载 
+## Feedback and credits
 
-下载 Goohaitools-comfyui ZIP 包
-解压到 ComfyUI/custom_nodes/ 目录，确保目录名为 Goohaitools-comfyui
-进入该目录执行 pip install -r requirements.txt
-重启 ComfyUI
+Original toolbox and assets by **Goohai**. This repository adds English localization. Report localization issues and feature requests through [GitHub Issues](https://github.com/noname19921992/Goohaitools-comfyui-English/issues). Contributions and translation corrections are welcome.
 
-requirements.txt 主要依赖：
-
-opencv-python / scipy / scikit-image / matplotlib：图像处理核心
-mediapipe>=0.10.20：人脸/关键点检测
-dlib-bin>=19.24.6：人脸 5 点关键点模型（仓库已内置 shape_predictor_5_face_landmarks.dat）
-若使用国内网络 pip 安装慢，requirements 已默认配置清华镜像源（-i https://pypi.tuna.tsinghua.edu.cn/simple）。
-
-## 🔧 前端扩展组件 
-
-本插件在 web/js/ 下提供多个前端 Widget 增强：
-
-BOOLEAN.js 布尔开关组件
-GoohaiNote.js 节点备注/便签
-colorWidget.js 颜色取色器 Widget
-goohai_universal_slider.js 万能滑条前端交互
-gh_image_video_comparer.js 图像/视频对比预览
-id_photo_clothing.js / marry.js 证件照、结婚登记照服装选择前端组件
-启用后部分节点（取色器、万能滑条、服装切换等）会有更友好的交互 UI。
-
-
-## 📝 许可证 
-
-本项目采用开源协议发布，欢迎 Star、Fork、PR。
-
-💬 反馈 & 交流
-📺 B 站（视频教程 / 工作流演示）：孤海B
-🐛 GitHub Issues：提 Bug & 需求
-💡 如有问题、想要新增的功能或节点建议，欢迎在 GitHub 提 Issue 或 B 站私信；觉得好用的话，欢迎给仓库点个 Star ⭐。
+This localization does not introduce a new license or change the ownership of the original code and assets.

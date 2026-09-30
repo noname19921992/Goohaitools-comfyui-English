@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
 /* ═══════════════════════════════════════════════════
@@ -115,7 +116,7 @@ function _initGallery(node) {
         fontWeight: "bold",
         zIndex: "10",
     });
-    selectedLabel.textContent = "已选";
+    selectedLabel.textContent = t("已选");
     pvBox.appendChild(selectedLabel);
 
     // 添加“无”文字显示
@@ -130,7 +131,7 @@ function _initGallery(node) {
         zIndex: "5",
         display: "none", // 默认隐藏
     });
-    noImageLabel.textContent = "无";
+    noImageLabel.textContent = t("无");
     pvBox.appendChild(noImageLabel);
 
     pvRow.appendChild(pvBox);
@@ -229,7 +230,7 @@ function _initGallery(node) {
                 padding: "40px 0",
                 fontSize: "14px",
             });
-            msg.textContent = "暂无服装图片，请将图片放入 marriage registration 文件夹";
+            msg.textContent = t("暂无服装图片，请将图片放入 marriage registration 文件夹");
             grid.appendChild(msg);
             return;
         }

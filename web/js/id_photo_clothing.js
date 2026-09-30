@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 // custom_nodes/GoohaiTools-comfyui/web/js/id_photo_clothing.js
 // 证件照服装选择_孤海 —— 前端 UI 扩展
 
@@ -51,7 +52,7 @@ function createCheckmark() {
 
 function createSelectedBadge() {
     const el = document.createElement("div");
-    el.textContent = "已选";
+    el.textContent = t("已选");
     Object.assign(el.style, {
         position: "absolute", top: "4px", left: "4px",
         padding: "2px 6px",
@@ -74,7 +75,7 @@ function createImageFallback(parent, title, width, height, borderRadius) {
         background: "#333", color: "#999", fontSize: "11px",
         padding: "4px", textAlign: "center", borderRadius,
     });
-    fb.textContent = title;
+    fb.textContent = t(title);
     parent.appendChild(fb);
 }
 
@@ -199,8 +200,8 @@ app.registerExtension({
 
                     for (const cat of allCategories) {
                         for (const tpl of (allTemplates[cat] || [])) {
-                            const catLower = cat.toLowerCase();
-                            const titleLower = tpl.title.toLowerCase();
+                            const catLower = `${cat} ${t(cat)}`.toLowerCase();
+                            const titleLower = `${tpl.title} ${t(tpl.title)}`.toLowerCase();
                             const promptLower = tpl.prompt.toLowerCase();
                             const allMatch = keywords.every(kw =>
                                 catLower.includes(kw)
@@ -297,7 +298,7 @@ app.registerExtension({
 
             // ---- 提示词文本框 ----
             const promptArea = document.createElement("textarea");
-            promptArea.placeholder = "服装/发型提示词：选择模板后自动填入，也可随时手动编辑...";
+            promptArea.placeholder = t("服装/发型提示词：选择模板后自动填入，也可随时手动编辑...");
             Object.assign(promptArea.style, {
                 width: "100%",
                 height: `${PROMPT_TEXTAREA_H}px`,
@@ -363,7 +364,7 @@ app.registerExtension({
 
             const searchInput = document.createElement("input");
             searchInput.type = "text";
-            searchInput.placeholder = "搜索模板（多个关键词用任意符号隔开，如：西装 领带 男...）";
+            searchInput.placeholder = t("搜索模板（多个关键词用任意符号隔开，如：西装 领带 男...）");
             Object.assign(searchInput.style, {
                 width: "100%",
                 padding: "5px 26px 5px 28px",
@@ -465,7 +466,7 @@ app.registerExtension({
                         background: "#2d2d2d", color: "#888", fontSize: "16px",
                         borderRadius: innerRadius,
                     });
-                    placeholder.textContent = "无";
+                    placeholder.textContent = t("无");
                     previewBox.appendChild(placeholder);
                     previewBox.appendChild(createSelectedBadge());
                 } else {
@@ -548,7 +549,7 @@ app.registerExtension({
                         whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                         borderRadius: `0 0 ${BORDER_RADIUS}px ${BORDER_RADIUS}px`,
                     });
-                    label.textContent = item.title;
+                    label.textContent = t(item.title);
                     card.appendChild(label);
 
                     if (isSearching && item._kind === "item") {
@@ -558,7 +559,7 @@ app.registerExtension({
                             background: "rgba(0,0,0,0.7)", color: "#aaa",
                             fontSize: "9px", padding: "1px 4px", borderRadius: "2px",
                         });
-                        badge.textContent = item.category;
+                        badge.textContent = t(item.category);
                         card.appendChild(badge);
                     }
 
@@ -580,7 +581,7 @@ app.registerExtension({
                         gridColumn: "1 / -1", textAlign: "center",
                         color: "#666", padding: "16px", fontSize: "12px",
                     });
-                    noResult.textContent = "未找到匹配的模板";
+                    noResult.textContent = t("未找到匹配的模板");
                     gallery.appendChild(noResult);
                 }
             }

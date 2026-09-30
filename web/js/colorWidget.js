@@ -66,7 +66,7 @@ const AILabColorWidget = {
             ctx.font = '12px sans-serif';
             ctx.textAlign = 'center';
 
-            const text = `${this.name} (${this.value})`;
+            const text = `${this.label || this.name} (${this.value})`;
             ctx.fillText(text, widgetWidth * 0.5, widgetY + height * 0.65);
         };
 

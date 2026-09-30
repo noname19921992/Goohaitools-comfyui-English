@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
 /* ═══════════════════════════════════════════════════════════
@@ -155,7 +156,7 @@ function buildCustomSwitch(node) {
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(
-                ellipsis(ctx, labelText, maxTextW),
+                ellipsis(ctx, labelText === "开关" ? t("开关") : labelText, maxTextW),
                 textAreaCenter,
                 y + yOff + H / 2
             );

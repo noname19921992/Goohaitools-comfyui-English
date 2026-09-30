@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 import { api } from "../../../scripts/api.js";
 
@@ -686,7 +687,7 @@ function createWidget(node, reference) {
         const mute = document.createElement("button");
         mute.type = "button";
         mute.className = "gh-avm-mute";
-        mute.title = "静音/取消静音";
+        mute.title = t("静音/取消静音");
         mute.textContent = "🔊";
         mute.style.display = "none";
 

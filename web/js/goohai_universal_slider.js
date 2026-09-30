@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
 // ═══════════════════════════════════════════════
@@ -120,7 +121,7 @@ function showSettings(node) {
 
     const title = document.createElement("div");
     title.className = "ghs-ptitle";
-    title.textContent = "🎮  孤海滑条 设置";
+    title.textContent = t("🎮  孤海滑条 设置");
     pl.appendChild(title);
 
     function addRow(labelText, el) {
@@ -145,13 +146,13 @@ function showSettings(node) {
     clrI.className = "ghs-clr";
     clrI.type = "color";
     clrI.value = p.sliderColor;
-    addRow("滑条颜色", clrI);
+    addRow(t("滑条颜色"), clrI);
 
     const radioWrap = document.createElement("div");
     radioWrap.className = "ghs-radio-wrap";
     const types = [
-        { v: "float", t: "浮点 (Float)" },
-        { v: "int",   t: "整数 (Integer)" },
+        { v: "float", t: t("浮点 (Float)") },
+        { v: "int",   t: t("整数 (Integer)") },
     ];
     let selectedType = p.sliderType;
     types.forEach((opt) => {
@@ -166,26 +167,26 @@ function showSettings(node) {
         label.append(radio, document.createTextNode(opt.t));
         radioWrap.appendChild(label);
     });
-    addRow("类型", radioWrap);
+    addRow(t("类型"), radioWrap);
 
     const minI = mkInp("number", p.sliderMin, { step: "any" });
-    addRow("最小值", minI);
+    addRow(t("最小值"), minI);
     const maxI = mkInp("number", p.sliderMax, { step: "any" });
-    addRow("最大值", maxI);
+    addRow(t("最大值"), maxI);
     const stepI = mkInp("number", p.sliderStep, { step: "any", min: "0.0001" });
-    addRow("步长", stepI);
+    addRow(t("步长"), stepI);
     const lblI = mkInp("text", p.sliderLabel);
-    addRow("显示名称", lblI);
+    addRow(t("显示名称"), lblI);
 
     const btns = document.createElement("div");
     btns.className = "ghs-btns";
     const bCancel = document.createElement("button");
     bCancel.className = "ghs-btn ghs-bx";
-    bCancel.textContent = "取消";
+    bCancel.textContent = t("取消");
     bCancel.onclick = () => ov.remove();
     const bOk = document.createElement("button");
     bOk.className = "ghs-btn ghs-bok";
-    bOk.textContent = "确定";
+    bOk.textContent = t("确定");
     bOk.onclick = () => {
         let type  = selectedType;
         let mn    = parseFloat(minI.value);
@@ -354,7 +355,7 @@ function setupSlider(node) {
             const valFont  = "bold 24px 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif";
 
             ctx.font = nameFont;
-            const nameText = p.sliderLabel;
+            const nameText = p.sliderLabel === "值" ? t("值") : p.sliderLabel;
             const nameW    = ctx.measureText(nameText).width;
 
             ctx.font = valFont;
@@ -605,7 +606,7 @@ app.registerExtension({
             }
             if (Array.isArray(options)) {
                 options.splice(0, 0, null, {
-                    content: "🎮  孤海滑条 设置",
+                    content: t("🎮  孤海滑条 设置"),
                     callback: () => showSettings(this),
                 });
             }

@@ -1,3 +1,4 @@
+import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
 const NODE_NAME = "TextEncodeQwenImage21GH";
@@ -45,7 +46,7 @@ function syncImageInputs(node) {
     }
 
     inputs.forEach(({ slot }, index) => {
-        slot.label = `图像 ${index + 1}`;
+        slot.label = `${t("图像")} ${index + 1}`;
         slot.type = "IMAGE";
     });
     node.setDirtyCanvas?.(true, true);
@@ -53,7 +54,7 @@ function syncImageInputs(node) {
 
 function labelReferenceSize(node) {
     const slot = (node.inputs || []).find((input) => input?.name === "ref_image_size");
-    if (slot) slot.label = "参考图尺寸";
+    if (slot) slot.label = t("参考图尺寸");
 }
 
 function scheduleSync(node) {
