@@ -2,6 +2,12 @@
 
 [English](README.md) | 简体中文
 
+**人脸自动矫正需要 dlib。** 如未安装，请在 ComfyUI 的 Python 环境中执行 `python -m pip install dlib-bin` 并重启。
+
+[YouTube](https://www.youtube.com/channel/UCp-JXItSQ7LD9JXpKSgtLjg)
+
+新增可视化外补画板、图像颜色匹配、展示任意、Kandinsky 模型加载与超分、MiniMax H3 分块高清修复及编码、采样和拼接节点。加载图像支持交互裁剪，忽略多组支持快速筛选与深浅主题。
+
 本分支新增英文本地化，保持节点逻辑、内部参数、选项值和已有工作流兼容。重启 ComfyUI 后，在设置中的语言选项选择 English，再刷新页面，即可加载英文名称、控件和选项。切回中文并刷新即可恢复原界面。提示词、文件路径、模板文件名和用户自定义文本保持原样。
 
 [![GitHub](https://img.shields.io/badge/GitHub-Goohaitools--comfyui-1E90FF?style=flat-square)](https://github.com/noname19921992/Goohaitools-comfyui-English)
@@ -25,13 +31,13 @@
 
 ---
 
-孤海（Goohai）ComfyUI 实用工具集，合集包含 **70+** 个实用节点，覆盖：文件夹批处理快速读图、指定 DPI 自动保存、多功能遮罩分析与运算、人脸自动矫正/对齐、证件照 & 身份证自动扶正拼版、图像自动排版、实用前端JS、取色器、数字混合运算、证件照可视化服装发型选择等。适合证件照/写真/批处理生产等场景。
+孤海（Goohai）ComfyUI 实用工具集，合集包含 **105** 个实用节点，覆盖：文件夹批处理快速读图、指定 DPI 自动保存、多功能遮罩分析与运算、人脸自动矫正/对齐、证件照 & 身份证自动扶正拼版、图像自动排版、实用前端JS、取色器、数字混合运算、证件照可视化服装发型选择等。适合证件照/写真/批处理生产等场景。
 
 ---
 
 ## 📦 节点总览
 
-所有节点默认位于 `🔵孤海/`（即 `孤海工具箱`）分类下，少量节点按功能归入子分类：`孤海/结婚登记照`、`孤海定制`、`image` 等。
+节点按功能归入 `💧孤海工具箱` 下的图像、遮罩、逻辑等子分类。
 
 ### 📂 加载 & 文件夹 & 批处理
 
@@ -198,7 +204,7 @@ pip install -r requirements.txt
 重启 ComfyUI 即可。
 
 
-### 方法二：手动下载 
+### 方法二：手动下载
 
 下载 Goohaitools-comfyui-English ZIP 包
 解压到 ComfyUI/custom_nodes/ 目录，确保目录名为 Goohaitools-comfyui-English
@@ -209,10 +215,10 @@ requirements.txt 主要依赖：
 
 opencv-python / scipy / scikit-image / matplotlib：图像处理核心
 mediapipe>=0.10.20：人脸/关键点检测
-dlib-bin>=19.24.6：人脸 5 点关键点模型（仓库已内置 shape_predictor_5_face_landmarks.dat）
+dlib-bin>=19.24.6（可选）：人脸 5 点关键点模型（仓库已内置 shape_predictor_5_face_landmarks.dat）
 若使用国内网络 pip 安装慢，requirements 已默认配置清华镜像源（-i https://pypi.tuna.tsinghua.edu.cn/simple）。
 
-## 🔧 前端扩展组件 
+## 🔧 前端扩展组件
 
 本插件在 web/js/ 下提供多个前端 Widget 增强：
 
@@ -225,7 +231,7 @@ id_photo_clothing.js / marry.js 证件照、结婚登记照服装选择前端组
 启用后部分节点（取色器、万能滑条、服装切换等）会有更友好的交互 UI。
 
 
-## 📝 许可证 
+## 📝 许可证
 
 本项目采用开源协议发布，欢迎 Star、Fork、PR。
 

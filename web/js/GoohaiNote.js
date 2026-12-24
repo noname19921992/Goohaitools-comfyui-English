@@ -46,29 +46,92 @@ function parseSegments(text) {
     let match, last = 0;
     while ((match = LINK_REGEX.exec(text)) !== null) {
         if (match.index > last)
-            segments.push({ type: 'text', content: text.substring(last, match.index), url: null });
+            segments.push({ type: 'text', content: text.substring(last, match.index), url: null, start: last });
         if (match[1] !== undefined) {
-            segments.push({ type: 'link', content: match[2], url: match[2] });
+            segments.push({ type: 'link', content: match[2], url: match[2], start: match.index + 2 });
         } else if (match[3] !== undefined) {
-            segments.push({ type: 'link', content: match[3], url: match[3] });
+            segments.push({ type: 'link', content: match[3], url: match[3], start: match.index });
         } else if (match[4] !== undefined) {
-            segments.push({ type: 'link', content: match[4], url: match[4] });
+            segments.push({ type: 'link', content: match[4], url: match[4], start: match.index });
         }
         last = match.index + match[0].length;
     }
     if (last < text.length)
-        segments.push({ type: 'text', content: text.substring(last), url: null });
+        segments.push({ type: 'text', content: text.substring(last), url: null, start: last });
     return segments;
 }
 
-function buildCharList(segments) {
+function buildCharList(segments, colorRanges = []) {
     const list = [];
     for (const seg of segments) {
+        let offset = seg.start;
         for (const ch of seg.content) {
-            list.push({ ch, type: seg.type, url: seg.url });
+            const color = colorRanges.find(r => r.start <= offset && offset < r.end)?.color;
+            list.push({ ch, type: seg.type, url: seg.url, color });
+            offset += ch.length;
         }
     }
     return list;
+}
+
+function normalizeNoteText(text) {
+    return text.replace(/\\n/g, "\n").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+}
+
+function setRangeColor(ranges, start, end, color) {
+    const result = [];
+    for (const range of ranges) {
+        if (range.end <= start || range.start >= end) result.push({ ...range });
+        else {
+            if (range.start < start) result.push({ ...range, end: start });
+            if (range.end > end) result.push({ ...range, start: end });
+        }
+    }
+    if (color && start < end) result.push({ start, end, color });
+    result.sort((a, b) => a.start - b.start);
+    return result.reduce((merged, range) => {
+        const previous = merged[merged.length - 1];
+        if (previous && previous.end === range.start && previous.color === range.color) previous.end = range.end;
+        else merged.push(range);
+        return merged;
+    }, []);
+}
+
+function updateColorRanges(ranges, oldText, newText, edit) {
+    if (oldText === newText) return ranges;
+    let start = 0;
+    while (start < oldText.length && start < newText.length && oldText[start] === newText[start]) start++;
+    let end = oldText.length;
+    let newEnd = newText.length;
+    while (end > start && newEnd > start && oldText[end - 1] === newText[newEnd - 1]) { end--; newEnd--; }
+
+    // beforeinput disambiguates edits within repeated text (including backspace/delete).
+    if (edit) {
+        let from = edit.start;
+        let to = edit.end;
+        const removed = oldText.length - newText.length;
+        if (from === to && removed > 0) {
+            if (edit.inputType.endsWith("Backward")) from -= removed;
+            else to += removed;
+        }
+        const inserted = newText.length - oldText.length + to - from;
+        if (from >= 0 && inserted >= 0 && oldText.slice(0, from) === newText.slice(0, from) &&
+            oldText.slice(to) === newText.slice(from + inserted)) {
+            start = from;
+            end = to;
+            newEnd = from + inserted;
+        }
+    }
+
+    const delta = newEnd - end;
+    const inheritedOffset = start === end ? start - 1 : start;
+    const color = ranges.find(r => r.start <= inheritedOffset && inheritedOffset < r.end)?.color;
+    const shifted = [];
+    for (const range of ranges) {
+        if (range.start < start) shifted.push({ ...range, end: Math.min(range.end, start) });
+        if (range.end > end) shifted.push({ ...range, start: Math.max(range.start, end) + delta, end: range.end + delta });
+    }
+    return setRangeColor(shifted, start, newEnd, color);
 }
 
 function wrapCharList(ctx, charList, maxWidth) {
@@ -182,28 +245,14 @@ class TextEditorBaseNode extends LGraphNode {
     static setUp() {
         if (!this.registered) {
             LiteGraph.registerNodeType(this.type, this);
+            this.category = "💧孤海工具箱/注释";
             this.registered = true;
         }
     }
 
-    configure(info) {
-        if (info.properties) Object.assign(this.properties, info.properties);
-        if (info.pos) this.pos = info.pos;
-        if (info.size) this.size = info.size;
-        if (info.flags) this.flags = info.flags;
-    }
-
-    serialize() {
-        const data = super.serialize();
-        if (!data.id && this.id) data.id = this.id;
-        if (!data.order && this.order !== undefined) data.order = this.order;
-        if (!data.mode && this.mode !== undefined) data.mode = this.mode;
-        data.properties = { ...this.properties };
-        if (!data.pos && this.pos) data.pos = [...this.pos];
-        if (!data.size && this.size) data.size = [...this.size];
-        if (!data.flags && this.flags) data.flags = { ...this.flags };
-        return data;
-    }
+    // Use LiteGraph's configure/serialize lifecycle. Its serializer already
+    // JSON-clones properties, including third-party reactive ue_properties.
+    // Replacing that result with a shallow copy leaks proxies into workflows.
 }
 
 class TextEditorNode extends TextEditorBaseNode {
@@ -214,15 +263,16 @@ class TextEditorNode extends TextEditorBaseNode {
         this.flags.allow_interaction = !this.flags.pinned;
         this.properties = {
             text: t("双击编辑文本，右键滑动调整大小..."),
-            fontSize: 24,
+            fontSize: 38,
             fontColor: "#C8C8C8",
-            backgroundColor: "#1B4669",
+            textColorRanges: [{ start: 7, end: 11, color: "#ABAC53" }],
+            backgroundColor: "#3A4045",
             backgroundAlpha: 0.25,
             borderRadius: 20,
             padding: 12,
             lineHeight: 1.4,
             textAlign: "center",
-            stroke: true
+            stroke: false
         };
         this.resizable = true;
         this.size = [700, 80];
@@ -233,16 +283,25 @@ class TextEditorNode extends TextEditorBaseNode {
         this.linkAreas = [];
     }
 
+    onConfigure(info) {
+        // The highlighted hint is only a default for newly created notes.
+        if (!info.properties?.textColorRanges) delete this.properties.textColorRanges;
+    }
+
+    drawBadges() { }
+
     drawMultilineText(ctx, text, maxWidth, lineHeight) {
         this.linkAreas = [];
 
-        const processed = text
-            .replace(/\\n/g, "\n")
-            .replace(/\r\n/g, "\n")
-            .replace(/\r/g, "\n");
+        const processed = normalizeNoteText(text);
+        const colorRanges = (this.properties.textColorRanges || []).map(range => ({
+            ...range,
+            start: normalizeNoteText(text.slice(0, range.start)).length,
+            end: normalizeNoteText(text.slice(0, range.end)).length
+        }));
 
         const segments = parseSegments(processed);
-        const chars = buildCharList(segments);
+        const chars = buildCharList(segments, colorRanges);
         const lines = wrapCharList(ctx, chars, maxWidth);
 
         if (lines.length === 0) return;
@@ -259,11 +318,11 @@ class TextEditorNode extends TextEditorBaseNode {
             const groups = [];
             let gi = 0;
             while (gi < lineChars.length) {
-                const { type, url } = lineChars[gi];
+                const { type, url, color } = lineChars[gi];
                 let gj = gi;
-                while (gj < lineChars.length && lineChars[gj].type === type && lineChars[gj].url === url) gj++;
+                while (gj < lineChars.length && lineChars[gj].type === type && lineChars[gj].url === url && lineChars[gj].color === color) gj++;
                 groups.push({
-                    type, url,
+                    type, url, color,
                     text: lineChars.slice(gi, gj).map(c => c.ch).join('')
                 });
                 gi = gj;
@@ -286,17 +345,17 @@ class TextEditorNode extends TextEditorBaseNode {
                 const w = ctx.measureText(g.text).width;
                 if (g.type === 'link') {
                     this.linkAreas.push({ x: dx, y, width: w, height: lineHeight, url: g.url });
-                    ctx.fillStyle = "#1976D2";
+                    ctx.fillStyle = g.color || "#1976D2";
                     ctx.fillText(g.text, dx, y);
                     const uy = y + this.properties.fontSize;
                     ctx.beginPath();
                     ctx.moveTo(dx, uy + 1);
                     ctx.lineTo(dx + w, uy + 1);
-                    ctx.strokeStyle = "#1976D2";
+                    ctx.strokeStyle = g.color || "#1976D2";
                     ctx.lineWidth = 1;
                     ctx.stroke();
                 } else {
-                    ctx.fillStyle = this.properties.fontColor;
+                    ctx.fillStyle = g.color || this.properties.fontColor;
                     ctx.fillText(g.text, dx, y);
                 }
                 dx += w;
@@ -322,7 +381,7 @@ class TextEditorNode extends TextEditorBaseNode {
             position: "absolute",
             left: rect.left + ox + "px",
             top: rect.top + oy - TOOLBAR_OFFSET + "px",
-            width: "373px", display: "flex", flexDirection: "column",
+            width: "393px", display: "flex", flexDirection: "column",
             gap: "8px", zIndex: "999", fontSize: "12px", color: "#ffffff",
             backgroundColor: "rgba(24, 48, 55, 0.5)", border: "1px solid rgba(91, 190, 199, 0.48)",
             borderRadius: "10px", padding: "10px 12px", boxSizing: "border-box",
@@ -502,8 +561,20 @@ class TextEditorNode extends TextEditorBaseNode {
         this.textColorPicker.type = "color";
         this.textColorPicker.value = this.properties.fontColor;
         Object.assign(this.textColorPicker.style, { width: "56px", height: "24px", border: "0", borderRadius: "4px", padding: "0", cursor: "pointer" });
+        this.textColorPicker.addEventListener("pointerdown", () => this.updateTextColorPicker());
         this.textColorPicker.addEventListener("input", (e) => {
-            this.properties.fontColor = e.target.value;
+            const { selectionStart: start, selectionEnd: end } = this.editTextarea;
+            const allSelected = start === 0 && end === this.editTextarea.value.length;
+            if (start < end && !allSelected) {
+                this.editColorRanges = setRangeColor(this.editColorRanges, start, end, e.target.value);
+            } else {
+                this.properties.fontColor = e.target.value;
+                if (allSelected) {
+                    this.editColorRanges = [];
+                    delete this.properties.textColorRanges;
+                }
+            }
+            this.updateTextColorPreview();
             this.updateTextareaStyle();
             app.graph.setDirtyCanvas(true);
         });
@@ -567,7 +638,7 @@ class TextEditorNode extends TextEditorBaseNode {
 
         const alphaLbl = document.createElement("span");
         alphaLbl.textContent = t("透明:");
-        alphaLbl.style.fontSize = "13px";
+        Object.assign(alphaLbl.style, { fontSize: "13px", whiteSpace: "nowrap", flexShrink: "0" });
         bgRow.appendChild(alphaLbl);
 
         this.alphaSlider = document.createElement("input");
@@ -587,7 +658,7 @@ class TextEditorNode extends TextEditorBaseNode {
 
         this.alphaValue = document.createElement("span");
         this.alphaValue.textContent = Math.round(100 * this.properties.backgroundAlpha) + "%";
-        Object.assign(this.alphaValue.style, { fontSize: "12px", minWidth: "25px", textAlign: "right" });
+        Object.assign(this.alphaValue.style, { fontSize: "12px", minWidth: "34px", flexShrink: "0", textAlign: "right" });
         bgRow.appendChild(this.alphaValue);
         this.editToolbar.appendChild(bgRow);
 
@@ -650,6 +721,12 @@ class TextEditorNode extends TextEditorBaseNode {
 
         this.editTextarea = document.createElement("textarea");
         this.editTextarea.value = this.properties.text;
+        this.editTextValue = this.editTextarea.value;
+        this.editColorRanges = (this.properties.textColorRanges || []).map(range => ({ ...range }));
+        this.editColorPreview = document.createElement("div");
+        this.editColorPreview.setAttribute("aria-hidden", "true");
+        document.body.appendChild(this.editColorPreview);
+        this.updateTextColorPreview();
         Object.assign(this.editTextarea.style, {
             position: "absolute",
             left: rect.left + ox + this.properties.padding * canvas.ds.scale + "px",
@@ -671,10 +748,18 @@ class TextEditorNode extends TextEditorBaseNode {
         document.body.appendChild(this.editTextarea);
         this.editTextarea.focus();
         this.editTextarea.select();
+        this.updateTextColorPicker();
+        this.textSelectionHandler = () => {
+            if (document.activeElement === this.editTextarea) this.updateTextColorPicker();
+        };
+        document.addEventListener("selectionchange", this.textSelectionHandler);
+        this.editTextarea.addEventListener("select", this.textSelectionHandler);
+        this.editTextarea.addEventListener("click", this.textSelectionHandler);
+        this.editTextarea.addEventListener("keyup", this.textSelectionHandler);
 
         const positionEditToolbar = () => {
             if (!this.editToolbar) return;
-            const toolbarWidth = this.editToolbar.offsetWidth || 373;
+            const toolbarWidth = this.editToolbar.offsetWidth || 393;
             const toolbarHeight = this.editToolbar.offsetHeight || 210;
             const gap = 8;
             const viewportWidth = window.innerWidth;
@@ -715,6 +800,8 @@ class TextEditorNode extends TextEditorBaseNode {
 
         const saveAndClose = () => {
             this.properties.text = this.editTextarea.value;
+            if (this.editColorRanges.length) this.properties.textColorRanges = this.editColorRanges;
+            else delete this.properties.textColorRanges;
             this.removeTextEditor();
             this.setDirtyCanvas(true, true);
             app.graph.setDirtyCanvas(true);
@@ -736,11 +823,6 @@ class TextEditorNode extends TextEditorBaseNode {
             this.updateTextareaStyle();
         };
 
-        const origOCC = canvas.onCanvasChanged;
-        canvas.onCanvasChanged = (evt) => {
-            origOCC && origOCC.call(canvas, evt);
-            this.updateEditorsPosition();
-        };
         this.canvasUpdateInterval = setInterval(() => this.updateEditorsPosition(), 16);
 
         this.editTextarea.addEventListener("keydown", (e) => {
@@ -778,7 +860,21 @@ class TextEditorNode extends TextEditorBaseNode {
             }, 100);
         });
 
+        this.editTextarea.addEventListener("beforeinput", (e) => {
+            this.pendingTextEdit = {
+                start: this.editTextarea.selectionStart,
+                end: this.editTextarea.selectionEnd,
+                inputType: e.inputType
+            };
+        });
+        this.editTextarea.addEventListener("scroll", () => this.syncTextColorPreviewScroll());
         this.editTextarea.addEventListener("input", () => {
+            const value = this.editTextarea.value;
+            this.editColorRanges = updateColorRanges(this.editColorRanges, this.editTextValue, value, this.pendingTextEdit);
+            this.pendingTextEdit = null;
+            this.editTextValue = value;
+            this.updateTextColorPreview();
+            this.updateTextColorPicker();
             this.ensureTextFitsBackground();
             this.updateEditorsPosition();
             app.graph.setDirtyCanvas(true);
@@ -787,13 +883,42 @@ class TextEditorNode extends TextEditorBaseNode {
         this.isEditing = true;
     }
 
+    updateTextColorPicker() {
+        const { selectionStart: start, selectionEnd: end } = this.editTextarea;
+        const color = start < end
+            ? this.editColorRanges.find(range => range.start <= start && start < range.end)?.color
+            : null;
+        this.textColorPicker.value = color || this.properties.fontColor;
+    }
+
+    updateTextColorPreview() {
+        const preview = this.editColorPreview;
+        const text = this.editTextarea.value;
+        preview.replaceChildren();
+        let offset = 0;
+        for (const range of this.editColorRanges) {
+            preview.appendChild(document.createTextNode(text.slice(offset, range.start)));
+            const span = document.createElement("span");
+            span.style.color = range.color;
+            span.textContent = text.slice(range.start, range.end);
+            preview.appendChild(span);
+            offset = range.end;
+        }
+        preview.appendChild(document.createTextNode(text.slice(offset) + "\n"));
+    }
+
+    syncTextColorPreviewScroll() {
+        this.editColorPreview.scrollTop = this.editTextarea.scrollTop;
+        this.editColorPreview.scrollLeft = this.editTextarea.scrollLeft;
+    }
+
     updateTextareaStyle() {
         if (!this.editTextarea) return;
         const s = LGraphCanvas.active_canvas.ds.scale;
         Object.assign(this.editTextarea.style, {
             fontSize: this.properties.fontSize * s + "px",
             fontFamily: getComfyUIFont(),
-            color: this.properties.fontColor,
+            color: this.editColorRanges.length ? "transparent" : this.properties.fontColor,
             background: "transparent",
             backgroundColor: "transparent",
             caretColor: this.properties.fontColor,
@@ -802,6 +927,16 @@ class TextEditorNode extends TextEditorBaseNode {
             paddingTop: "2px", paddingLeft: "0px", paddingRight: "0px", paddingBottom: "0px",
             boxSizing: "border-box"
         });
+        // Keep the native textarea for selection, IME, paste and keyboard editing.
+        this.editColorPreview.style.cssText = this.editTextarea.style.cssText;
+        Object.assign(this.editColorPreview.style, {
+            color: this.properties.fontColor,
+            pointerEvents: "none", userSelect: "none", zIndex: "999",
+            whiteSpace: "pre-wrap", overflowWrap: "break-word", overflow: "hidden",
+            width: (parseFloat(this.editTextarea.style.width) - this.editTextarea.offsetWidth + this.editTextarea.clientWidth) + "px",
+            display: this.editColorRanges.length ? "block" : "none"
+        });
+        this.syncTextColorPreviewScroll();
     }
 
     ensureTextFitsBackground() {
@@ -832,7 +967,15 @@ class TextEditorNode extends TextEditorBaseNode {
     }
 
     removeTextEditor() {
+        if (this.textSelectionHandler) {
+            document.removeEventListener("selectionchange", this.textSelectionHandler);
+            this.textSelectionHandler = null;
+        }
         if (this.editTextarea) { document.body.removeChild(this.editTextarea); this.editTextarea = null; }
+        if (this.editColorPreview) { this.editColorPreview.remove(); this.editColorPreview = null; }
+        this.editColorRanges = null;
+        this.editTextValue = null;
+        this.pendingTextEdit = null;
         if (this.editToolbar) { document.body.removeChild(this.editToolbar); this.editToolbar = null; }
         if (this.canvasUpdateInterval) { clearInterval(this.canvasUpdateInterval); this.canvasUpdateInterval = null; }
         if (this.documentClickHandler) { document.removeEventListener("click", this.documentClickHandler, true); this.documentClickHandler = null; }
@@ -898,7 +1041,7 @@ class TextEditorNode extends TextEditorBaseNode {
                 this.fontSizeValue.textContent = String(Math.round(value));
                 this.ensureTextFitsBackground();
             } else if ("fontColor" === name && this.textColorPicker) {
-                this.textColorPicker.value = value;
+                this.updateTextColorPicker();
             } else if ("backgroundColor" === name && this.bgColorPicker) {
                 this.bgColorPicker.value = value;
             } else if ("backgroundAlpha" === name && this.alphaSlider) {
@@ -922,11 +1065,8 @@ class TextEditorNode extends TextEditorBaseNode {
     }
 
     onMouseDown(evt, pos) {
-        if (!this.isEditing && evt?.button === 2) {
-            beginFontResize(this, evt, pos);
-        }
-        if (!this.isEditing && this.linkAreas && this.linkAreas.length > 0) {
-            const lp = [pos[0] - this.pos[0], pos[1] - this.pos[1]];
+        if (!this.isEditing && evt?.button === 0 && this.linkAreas && this.linkAreas.length > 0) {
+            const lp = pos;
             for (const a of this.linkAreas) {
                 if (lp[0] >= a.x && lp[0] <= a.x + a.width && lp[1] >= a.y && lp[1] <= a.y + a.height) {
                     this.openLink(a.url);
@@ -990,15 +1130,15 @@ TextEditorNode.title_mode = LiteGraph.NO_TITLE;
 TextEditorNode.collapsable = false;
 
 TextEditorNode["@text"] = { type: "string", title: t("文本内容"), default: t("双击编辑文本，右键滑动调整大小..."), multiline: true };
-TextEditorNode["@fontSize"] = { type: "number", title: t("字体大小"), default: 24, min: 8, max: 200, step: 1, round: 1 };
+TextEditorNode["@fontSize"] = { type: "number", title: t("字体大小"), default: 38, min: 8, max: 200, step: 1, round: 1 };
 TextEditorNode["@fontColor"] = { type: "color", title: t("字体颜色"), default: "#C8C8C8" };
-TextEditorNode["@backgroundColor"] = { type: "color", title: t("背景颜色"), default: "#1B4669" };
+TextEditorNode["@backgroundColor"] = { type: "color", title: t("背景颜色"), default: "#3A4045" };
 TextEditorNode["@backgroundAlpha"] = { type: "number", title: t("背景透明度"), default: 0.25, min: 0, max: 1, step: 0.05 };
 TextEditorNode["@borderRadius"] = { type: "number", title: t("圆角"), default: 20, min: 0, max: 300, step: 1 };
 TextEditorNode["@padding"] = { type: "number", title: t("内边距"), default: 12, min: 0, max: 50, step: 1 };
 TextEditorNode["@lineHeight"] = { type: "number", title: t("行距"), default: 1.4, min: 0.8, max: 3, step: 0.1 };
 TextEditorNode["@textAlign"] = { type: "combo", title: t("对齐方式"), values: ["left", "center", "right"], default: "center" };
-TextEditorNode["@stroke"] = { type: "boolean", title: t("描边"), default: true };
+TextEditorNode["@stroke"] = { type: "boolean", title: t("描边"), default: false };
 
 const _origDrawNode = LGraphCanvas.prototype.drawNode;
 LGraphCanvas.prototype.drawNode = function (node, ctx) {
@@ -1024,12 +1164,9 @@ LGraphCanvas.prototype.processMouseDown = function (e) {
     const node = this.graph.getNodeOnPos(canvasPos[0], canvasPos[1], this.visible_nodes);
     if (node && node.constructor === TextEditorNode && !node.isEditing) {
         const lp = [canvasPos[0] - node.pos[0], canvasPos[1] - node.pos[1]];
-        if (e.button === 2 && beginFontResize(node, e, canvasPos)) {
-            // Keep LiteGraph's normal right-click menu for a click; the move
-            // handler below takes over only after the pointer actually moves.
-            this._goohaiFontResizeStarted = true;
-        }
-        if (node.linkAreas && node.linkAreas.length > 0) {
+        // Keep LiteGraph's normal right-click menu until the pointer moves.
+        if (e.button === 2) beginFontResize(node, e, canvasPos);
+        if (e.button === 0 && node.linkAreas && node.linkAreas.length > 0) {
             for (const a of node.linkAreas) {
                 if (lp[0] >= a.x && lp[0] <= a.x + a.width &&
                     lp[1] >= a.y && lp[1] <= a.y + a.height) {
@@ -1078,6 +1215,11 @@ let suppressNoteContextMenuUntil = 0;
 function getTextNodeAtMouseEvent(e) {
     const canvas = LGraphCanvas.active_canvas;
     if (!canvas || !canvas.graph || !canvas.canvas) return null;
+    const target = e.target;
+    if (!(target instanceof Element)) return null;
+    if (target.closest("input, textarea, select, button, a, [contenteditable], [role='slider'], .goohai-note-toolbar")) return null;
+    const nodeBody = target.closest('[data-testid^="node-body-"]');
+    if (target !== canvas.canvas && !nodeBody) return null;
     const rect = canvas.canvas.getBoundingClientRect();
     const scale = canvas.ds?.scale || 1;
     const offset = canvas.ds?.offset || [0, 0];
@@ -1172,26 +1314,6 @@ function updateFontResize(e) {
     return true;
 }
 
-const _origPMMove = LGraphCanvas.prototype.processMouseMove;
-if (typeof _origPMMove === "function") {
-    LGraphCanvas.prototype.processMouseMove = function (e) {
-        if (fontResizeState && updateFontResize(e)) return false;
-        return _origPMMove.apply(this, arguments);
-    };
-}
-
-const _origPMUp = LGraphCanvas.prototype.processMouseUp;
-if (typeof _origPMUp === "function") {
-    LGraphCanvas.prototype.processMouseUp = function (e) {
-        if (fontResizeState) {
-            if (fontResizeState.moved) suppressNoteContextMenuUntil = Date.now() + 300;
-            fontResizeState = null;
-            return false;
-        }
-        return _origPMUp.apply(this, arguments);
-    };
-}
-
 document.addEventListener("mouseup", function (e) {
     if (fontResizeState?.moved) suppressNoteContextMenuUntil = Date.now() + 300;
     if (fontResizeState && LGraphCanvas.active_canvas?.canvas?.releasePointerCapture) {
@@ -1205,6 +1327,9 @@ document.addEventListener("pointerup", function () {
     fontResizeState = null;
 }, true);
 
+document.addEventListener("pointercancel", () => { fontResizeState = null; }, true);
+window.addEventListener("blur", () => { fontResizeState = null; });
+
 document.addEventListener("contextmenu", function (e) {
     if (Date.now() < suppressNoteContextMenuUntil || fontResizeState?.moved) {
         e.preventDefault();
@@ -1216,7 +1341,7 @@ document.addEventListener("contextmenu", function (e) {
 
 // Nodes 2.0 HTML VUE覆盖层双击穿透
 document.addEventListener("dblclick", function (e) {
-    const nodeBody = e.target.closest('[data-testid^="node-body-"]');
+    const nodeBody = e.target.closest?.('[data-testid^="node-body-"]');
     if (!nodeBody) return;
 
     if (e.target.closest(
@@ -1229,12 +1354,11 @@ document.addEventListener("dblclick", function (e) {
 
 
     const testId = nodeBody.getAttribute("data-testid");
-    const match = testId.match(/node-body-(\d+)/);
+    const match = testId.match(/^node-body-(.+)$/);
     if (!match) return;
 
-    const nodeId = parseInt(match[1]);
-    const node = app.graph?.getNodeById(nodeId);
-    if (!node) return;
+    const node = app.canvas?.graph?.getNodeById(match[1]);
+    if (!(node instanceof TextEditorNode)) return;
 
 
     if (typeof node.onDblClick === "function") {

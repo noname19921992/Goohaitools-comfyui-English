@@ -1,7 +1,35 @@
 import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
 
+const DEFAULT_ACCENT_COLOR = "#4c758a";
+
 let _globalIgCounter = 0;
+const _graphChangeListeners = new WeakMap();
+
+function watchGraphChanges(graph, listener) {
+    let entry = _graphChangeListeners.get(graph);
+    if (!entry) {
+        const original = graph.change;
+        const listeners = new Set();
+        const wrapped = function () {
+            const result = original.apply(this, arguments);
+            listeners.forEach(callback => callback());
+            return result;
+        };
+        entry = { original, wrapped, listeners };
+        _graphChangeListeners.set(graph, entry);
+        graph.change = wrapped;
+    }
+    entry.listeners.add(listener);
+    return () => {
+        entry.listeners.delete(listener);
+        if (!entry.listeners.size && graph.change === entry.wrapped) {
+            graph.change = entry.original;
+            _graphChangeListeners.delete(graph);
+        }
+    };
+}
+
 
 app.registerExtension({
     name: "goohaitools.ignore_groups",
@@ -12,8 +40,12 @@ app.registerExtension({
         const origCreated = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             origCreated?.apply(this, arguments);
-            this.color   = this.color   || "#4E464A";
-            this.bgcolor = this.bgcolor || "#4E464A";
+            // ComfyUI applies its native light-theme adjustment to node colors.
+            this.color   = this.color   || "#4d6574";
+            this.bgcolor = this.bgcolor || "#395160";
+            this.properties = this.properties || {};
+            this.properties.guhai_ig_name_color ??= DEFAULT_ACCENT_COLOR;
+            this.properties.guhai_ig_theme_mode ??= "dark";
             this.size = [400, this.size[1]];
             buildIgnoreGroupsUI(this);
         };
@@ -53,14 +85,15 @@ function buildIgnoreGroupsUI(node) {
     let mode      = "default";
     let active    = null;
     let activeSet = null;
-    let nameColor = null;
+    let nameColor = node.properties?.guhai_ig_name_color || DEFAULT_ACCENT_COLOR;
+    let themeMode = node.properties?.guhai_ig_theme_mode === "light" ? "light" : "dark";
     let igDisable = false;
-    let selfChanging = false;
-    let dirty         = true;
     let sortOrder     = "position";
-    let colorFilter   = "none";
-    let prevVisibleTitles = new Set();
+    let selectedGroups = node.properties?.guhai_ig_selected_groups == null
+        ? null : new Set(node.properties.guhai_ig_selected_groups);
+    let updateQuickFilter = null;
     let uiScale       = 1.0;
+    let childSelections = node.properties?.guhai_ig_child_selections || {};
 
     if (node.properties) {
         if (node.properties.guhai_ig_filter      != null) filter    = node.properties.guhai_ig_filter;
@@ -70,7 +103,6 @@ function buildIgnoreGroupsUI(node) {
         if (node.properties.guhai_ig_name_color  != null) nameColor = node.properties.guhai_ig_name_color;
         if (node.properties.guhai_ig_disable     != null) igDisable = !!node.properties.guhai_ig_disable;
         if (node.properties.guhai_ig_sort_order  != null) sortOrder   = node.properties.guhai_ig_sort_order;
-        if (node.properties.guhai_ig_color_filter!= null) colorFilter = node.properties.guhai_ig_color_filter;
         if (node.properties.guhai_ig_ui_scale    != null) uiScale    = Number(node.properties.guhai_ig_ui_scale) || 1.0;
     }
 
@@ -81,10 +113,14 @@ function buildIgnoreGroupsUI(node) {
         node.properties.guhai_ig_active      = active;
         node.properties.guhai_ig_active_set  = activeSet;
         node.properties.guhai_ig_name_color  = nameColor;
+        node.properties.guhai_ig_theme_mode  = themeMode;
         node.properties.guhai_ig_disable     = igDisable;
         node.properties.guhai_ig_sort_order  = sortOrder;
-        node.properties.guhai_ig_color_filter = colorFilter;
+        delete node.properties.guhai_ig_color_filter;
+        if (selectedGroups !== null) node.properties.guhai_ig_selected_groups = [...selectedGroups];
         node.properties.guhai_ig_ui_scale    = uiScale;
+        delete node.properties.guhai_ig_paused_groups;
+        node.properties.guhai_ig_child_selections = childSelections;
     }
 
     function _guhaiSyncGroups() {
@@ -92,18 +128,20 @@ function buildIgnoreGroupsUI(node) {
         mode       = (node.properties && node.properties.guhai_ig_mode)        || "default";
         active     = (node.properties && node.properties.guhai_ig_active)      || null;
         activeSet  = (node.properties && node.properties.guhai_ig_active_set)  || null;
-        nameColor  = (node.properties && node.properties.guhai_ig_name_color)  || null;
+        nameColor  = (node.properties && node.properties.guhai_ig_name_color)  || DEFAULT_ACCENT_COLOR;
+        node.properties.guhai_ig_name_color = nameColor;
+        themeMode = node.properties?.guhai_ig_theme_mode === "light" ? "light" : "dark";
         igDisable  = (node.properties && node.properties.guhai_ig_disable)     || false;
         sortOrder  = (node.properties && node.properties.guhai_ig_sort_order)  || "position";
-        colorFilter= (node.properties && node.properties.guhai_ig_color_filter)|| "none";
+        selectedGroups = node.properties?.guhai_ig_selected_groups == null
+            ? null : new Set(node.properties.guhai_ig_selected_groups);
         uiScale    = (node.properties && node.properties.guhai_ig_ui_scale)    || 1.0;
+        childSelections = node.properties?.guhai_ig_child_selections || {};
         lastSig = "";
         lastStateSig = "";
-        prevVisibleTitles = new Set();
-        _preserveActive = true;
         _lastAppliedScale = -1;
-        dirty = true;
         refresh(true);
+        scheduleStateSync();
     }
 
 
@@ -135,6 +173,7 @@ function buildIgnoreGroupsUI(node) {
 
 
     let _lastAppliedScale = -1;
+    let _lastAppliedTheme = null;
 
     function buildScopedCSS() {
         const rH  = S(BASE_ROW_H);
@@ -153,6 +192,10 @@ function buildIgnoreGroupsUI(node) {
         const knobOnL  = Math.max(knobOffL, tW - kD - knobPad - 3);
 
         return `
+            .${_uid}, .${_uid}-settings {
+                --guhai-ig-toggle-off: ${themeMode === "light" ? "#c9c9c9" : "#606060"};
+                --guhai-ig-knob-off: ${themeMode === "light" ? "#f2f2f2" : "#808080"};
+            }
             .${_uid} {
                 position: relative; width: 100%; box-sizing: border-box;
                 overflow: hidden; user-select: none;
@@ -182,13 +225,14 @@ function buildIgnoreGroupsUI(node) {
                 height: ${rH}px;
                 margin: 0 ${pX}px ${ROW_GAP}px;
                 padding: 0 ${rPR}px 0 ${rPL}px;
-                background: #2B2F38; border: 1px solid #6E7581;
+                background: var(--component-node-widget-background, var(--comfy-input-bg));
+                border: 1px solid var(--border-color);
                 border-radius: ${bR}px;
                 cursor: pointer; box-sizing: border-box;
                 transition: border-color .15s;
                 pointer-events: auto;
             }
-            .${_uid} .guhai-ig-row:hover { border-color: #8E95A1; }
+            .${_uid} .guhai-ig-row:hover { border-color: var(--input-text); }
             .${_uid} .guhai-ig-row:last-child { margin-bottom: 5px; }
             .${_uid} .guhai-ig-label {
                 font-weight: bold; font-size: ${fS}px; flex: 1;
@@ -197,12 +241,12 @@ function buildIgnoreGroupsUI(node) {
             }
             .${_uid} .guhai-ig-toggle {
                 width: ${tW}px; height: ${tH}px; border-radius: ${tH / 2}px;
-                background: #606060; position: relative; flex-shrink: 0;
+                background: var(--guhai-ig-toggle-off); position: relative; flex-shrink: 0;
                 transition: background .2s ease, box-shadow .2s ease;
             }
             .${_uid} .guhai-ig-knob {
                 width: ${kD}px; height: ${kD}px; border-radius: 50%;
-                background: rgb(128,128,128);
+                background: var(--guhai-ig-knob-off);
                 position: absolute; top: ${knobPad}px; left: ${knobOffL}px;
                 transition: left .2s ease, background .2s ease;
                 box-shadow: 0 1px 4px rgba(0,0,0,0.3);
@@ -211,13 +255,26 @@ function buildIgnoreGroupsUI(node) {
                 left: ${knobOnL}px;
                 background: rgb(230,230,230);
             }
+            .${_uid}-settings {
+                color-scheme: ${themeMode};
+                --guhai-ig-menu-bg: ${themeMode === "light" ? "rgba(209,181,210,0.5)" : "rgba(42,42,42,0.5)"};
+                --guhai-ig-select-all-bg: ${themeMode === "light" ? "#c3dce0" : "#263f48"};
+                --guhai-ig-list-hover: ${themeMode === "light" ? "#d4e6e9" : "#20333b"};
+                --guhai-ig-list-divider: ${themeMode === "light" ? "#98bec5" : "#3b6570"};
+                --comfy-input-bg: ${themeMode === "light" ? "#c9c9c9" : "#1a1a1a"};
+                --input-text: ${themeMode === "light" ? "#222" : "#e0e0e0"};
+                --border-color: ${themeMode === "light" ? "#888" : "#555"};
+                --descrip-text: ${themeMode === "light" ? "#666" : "#aaa"};
+            }
+            .${_uid}-settings input::placeholder { color: var(--descrip-text); }
         `;
     }
 
     function updateDynamicStyles() {
-        if (Math.abs(_lastAppliedScale - uiScale) < 0.001) return;
-        _lastAppliedScale = uiScale;
         let s = document.getElementById(_styleId);
+        if (s && Math.abs(_lastAppliedScale - uiScale) < 0.001 && _lastAppliedTheme === themeMode) return;
+        _lastAppliedScale = uiScale;
+        _lastAppliedTheme = themeMode;
         if (!s) {
             s = document.createElement("style");
             s.id = _styleId;
@@ -250,22 +307,6 @@ function buildIgnoreGroupsUI(node) {
         return [p[0], p[1], s[0], s[1]];
     }
 
-    function getGroupColor(g) {
-        if (g.color) {
-            let c = g.color;
-            if (typeof c === "number") {
-                return "#" + c.toString(16).padStart(6, "0");
-            }
-            if (typeof c === "string" && c.startsWith("#") && (c.length === 4 || c.length === 7)) {
-                if (c.length === 4) {
-                    return "#" + c[1]+c[1] + c[2]+c[2] + c[3]+c[3];
-                }
-                return c;
-            }
-        }
-        return "";
-    }
-
     function nBounds(n) {
         const p = n.pos || [0, 0];
         const s = n.size || [100, 60];
@@ -295,67 +336,89 @@ function buildIgnoreGroupsUI(node) {
 
     /* ── 优化：rawGroups 缓存机制 ── */
     let _rgCache = null;
-    let _rgCacheFrame = 0;
+    let subscribed = false;
+    const graphWatchers = new Map();
 
     function rawGroups(invalidate) {
         if (invalidate) { _rgCache = null; }
         if (_rgCache) return _rgCache;
-        const g = app.graph;
-        if (!g || !g._groups) { _rgCache = []; return _rgCache; }
-        _rgCache = g._groups.map(gr => {
-            const color = getGroupColor(gr);
-            return {
-                title:  (gr.title || "").trim() || "Unnamed",
-                bounds: gBounds(gr),
-                ref:    gr,
-                color:  color,
-            };
-        });
+        const root = node.graph || app.graph;
+        const graphs = new Set();
+        _rgCache = [];
+        function visit(graph) {
+            if (!graph || graphs.has(graph)) return;
+            graphs.add(graph);
+            for (const gr of graph._groups || []) {
+                const title = (gr.title || "").trim() || "Unnamed";
+                _rgCache.push({
+                    title,
+                    key: graph === app.graph ? title : graph.id + ":" + title,
+                    selectionKey: gr.id == null
+                        ? (graph === app.graph ? title : graph.id + ":" + title)
+                        : graph.id + ":group:" + gr.id,
+                    graph,
+                    bounds: gBounds(gr),
+                    ref: gr,
+                });
+            }
+            for (const child of graph._nodes || []) {
+                if (child.isSubgraphNode?.()) visit(child.subgraph);
+            }
+        }
+        visit(root);
+        if (subscribed) {
+            for (const [graph, stop] of graphWatchers) {
+                if (!graphs.has(graph)) {
+                    stop();
+                    graphWatchers.delete(graph);
+                }
+            }
+            for (const graph of graphs) {
+                if (!graphWatchers.has(graph) && typeof graph.change === "function") {
+                    graphWatchers.set(graph, watchGraphChanges(graph, scheduleStateSync));
+                }
+            }
+        }
         return _rgCache;
     }
 
-    function invalidateRawGroups() {
-        _rgCache = null;
-    }
-
-    /* ── 优化：visible/collectNodes 支持接收缓存 ── */
-    function visible(cachedAll) {
+    function matchingGroups(cachedAll) {
         let list = cachedAll || rawGroups();
-        if (!cachedAll) list = list.slice(); // 防止修改缓存
-        list = list.filter(g => collectNodes(g, list, cachedAll).length > 0);
+        list = list.slice();
         if (filter.trim()) {
             const kw = filter.trim().toLowerCase();
             list = list.filter(g => g.title.toLowerCase().includes(kw));
         }
-        if (colorFilter && colorFilter !== "none") {
-            list = list.filter(g => {
-                if (colorFilter === "__transparent__") return !g.color;
-                return g.color && g.color.toLowerCase() === colorFilter.toLowerCase();
-            });
-        }
-        if (sortOrder === "position") {
-            list.sort((a, b) => {
+        list.sort((a, b) => {
+            const graphOrder = Number(a.graph !== app.graph) - Number(b.graph !== app.graph);
+            if (graphOrder) return graphOrder;
+            if (sortOrder === "position") {
                 const ax = a.bounds[0], ay = a.bounds[1];
                 const bx = b.bounds[0], by = b.bounds[1];
                 if (ay !== by) return ay - by;
                 return ax - bx;
-            });
-        } else {
-            list.sort((a, b) =>
-                a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
-            );
-        }
+            }
+            return a.title.localeCompare(b.title, undefined, { sensitivity: "base" });
+        });
         return list;
     }
 
+    function visible(cachedAll) {
+        const all = cachedAll || rawGroups();
+        return matchingGroups(all).filter(g =>
+            (selectedGroups === null || selectedGroups.has(g.selectionKey)) &&
+            collectNodes(g, all, all).length > 0
+        );
+    }
+
     function collectNodes(grp, allGroups, cachedAll) {
-        const g = app.graph;
+        const g = grp.graph;
         if (!g || !g._nodes) return [];
-        const all  = allGroups || rawGroups();
+        const all  = allGroups || cachedAll || rawGroups();
         const pb   = grp.bounds;
         const rects = [pb];
         all.forEach(ag => {
-            if (ag.ref !== grp.ref && inside(ag.bounds, pb)) {
+            if (ag.graph === g && ag.ref !== grp.ref && inside(ag.bounds, pb)) {
                 rects.push(ag.bounds);
             }
         });
@@ -365,36 +428,61 @@ function buildIgnoreGroupsUI(node) {
         });
     }
 
-    function getAllNestedGroups(parentGroup) {
-        const all = rawGroups();
-        const result = [];
-        const visited = new Set();
-        visited.add(parentGroup.ref);
-        function findNested(parent) {
-            all.forEach(ag => {
-                if (!visited.has(ag.ref) && inside(ag.bounds, parent.bounds)) {
-                    visited.add(ag.ref);
-                    result.push(ag);
-                    findNested(ag);
-                }
-            });
+    function getChildSelections(grp, cachedAll) {
+        const selections = [];
+        for (const controller of grp.graph._nodes) {
+            if (controller === node || !controller._guhaiSingleGroups) continue;
+            const selection = controller._guhaiSingleGroups(grp, cachedAll);
+            if (selection) selections.push({ controller, ...selection });
         }
-        findNested(parentGroup);
-        return result;
+        return selections;
     }
 
-
     function bypassGroup(grp, cachedAll) {
+        // 只记住单选子控制器的选择，普通子组和散节点不保存状态。
+        const selections = getChildSelections(grp, cachedAll);
+        if (getGroupState(grp, cachedAll) !== false) {
+            childSelections["group:" + grp.key] = Object.fromEntries(
+                selections.map(s => [String(s.controller.id), s.active])
+            );
+        }
         collectNodes(grp, null, cachedAll).forEach(n => {
-            if (igDisable) { n.mode = 2; } else { n.mode = 4; }
+            n.mode = igDisable ? 2 : 4;
         });
     }
 
     function restoreGroup(grp, cachedAll) {
+        const key = "group:" + grp.key;
+        const saved = childSelections[key] || {};
+        const selections = getChildSelections(grp, cachedAll);
         collectNodes(grp, null, cachedAll).forEach(n => {
             n.mode = 0;
             if (n.flags) n.flags.disabled = false;
         });
+        for (const selection of selections) {
+            const id = String(selection.controller.id);
+            const requested = Object.hasOwn(saved, id) ? saved[id] : selection.active;
+            const selected = selection.groups.find(g => g.key === requested)
+                || (selection.mode === "always_one" ? selection.groups[0] : null);
+            for (const g of selection.groups) {
+                if (g === selected) continue;
+                collectNodes(g, null, cachedAll).forEach(n => {
+                    n.mode = selection.disable ? 2 : 4;
+                });
+            }
+        }
+        delete childSelections[key];
+    }
+
+    function singleGroupsIn(parent, cachedAll) {
+        if (mode !== "always_one" && mode !== "at_most_one") return null;
+        const groups = visible(cachedAll).filter(g =>
+            g.graph === parent.graph && g.ref !== parent.ref && inside(g.bounds, parent.bounds)
+        );
+        if (!groups.length) return null;
+        const onList = groups.filter(g => getGroupState(g, cachedAll) !== false);
+        const selected = onList.find(g => g.key === active) || onList[0];
+        return { groups, mode, disable: igDisable, active: selected?.key || null };
     }
 
     function isNodeActive(n) {
@@ -415,94 +503,36 @@ function buildIgnoreGroupsUI(node) {
     function computeStateSig(list, cachedAll) {
         return list.map(g => {
             const s = getGroupState(g, cachedAll);
-            return g.title + ":" + (s === true ? "1" : s === false ? "0" : "m");
+            return g.key + ":" + (s === true ? "1" : s === false ? "0" : "m");
         }).join("\x00");
     }
 
 
     function syncExternalState(cachedAll) {
-        if (!app.graph || !app.graph._nodes || app.graph._nodes.indexOf(node) < 0) return false;
+        if (!node.graph?._nodes?.includes(node)) return false;
 
+        const all = cachedAll || rawGroups();
         let changed = false;
-
         if (mode === "default") {
-            if (!Array.isArray(activeSet)) return false;
-            const allList = rawGroups();
-            allList.forEach(g => {
-                const gs = getGroupState(g, cachedAll);
-                const isActive = activeSet.includes(g.title);
-                if (gs === true && !isActive) {
-                    activeSet.push(g.title);
-                    changed = true;
-                } else if (gs === false && isActive) {
-                    activeSet = activeSet.filter(t => t !== g.title);
-                    changed = true;
-                }
-            });
+            const next = all.filter(g => getGroupState(g, all) !== false).map(g => g.key);
+            if (JSON.stringify(next) !== JSON.stringify(activeSet)) {
+                activeSet = next;
+                changed = true;
+            }
         } else {
-            const filteredList = visible(cachedAll);
-            if (mode === "always_one") {
-                if (active) {
-                    const grp = filteredList.find(g => g.title === active);
-                    if (grp && getGroupState(grp, cachedAll) === false) {
-                        const nextActive = filteredList.find(g => getGroupState(g, cachedAll) === true);
-                        active = nextActive ? nextActive.title : (filteredList.length ? filteredList[0].title : null);
-                        changed = true;
-                    } else if (!grp) {
-                        if (filteredList.length) {
-                            const firstActive = filteredList.find(g => getGroupState(g, cachedAll) === true);
-                            active = firstActive ? firstActive.title : filteredList[0].title;
-                        } else {
-                            active = null;
-                        }
-                        changed = true;
-                    }
-                }
-                if (!active && filteredList.length) {
-                    const firstActive = filteredList.find(g => getGroupState(g, cachedAll) === true);
-                    if (firstActive) {
-                        active = firstActive.title;
-                        changed = true;
-                    }
-                }
-            } else if (mode === "at_most_one") {
-                if (active) {
-                    const grp = filteredList.find(g => g.title === active);
-                    if (grp && getGroupState(grp, cachedAll) === false) {
-                        active = null;
-                        changed = true;
-                    } else if (!grp) {
-                        active = null;
-                        changed = true;
-                    }
-                }
-                if (!active) {
-                    for (const g of filteredList) {
-                        if (getGroupState(g, cachedAll) === true) {
-                            active = g.title;
-                            changed = true;
-                            break;
-                        }
-                    }
-                }
+            const onList = visible(all).filter(g => getGroupState(g, all) !== false);
+            const next = onList.some(g => g.key === active) ? active : (onList[0]?.key || null);
+            if (next !== active) {
+                active = next;
+                changed = true;
             }
         }
-
         if (changed) save();
         return changed;
     }
 
 
-    function hexToRgba(hex, alpha) {
-        if (!hex || hex.length < 7) return `rgba(120,120,120,${alpha})`;
-        const r = parseInt(hex.slice(1, 3), 16);
-        const g = parseInt(hex.slice(3, 5), 16);
-        const b = parseInt(hex.slice(5, 7), 16);
-        return `rgba(${r},${g},${b},${alpha})`;
-    }
-
-
-    const gearSVG = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    const gearSVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="12" cy="12" r="3" fill="rgba(120,120,120,0.3)" stroke="rgba(153,153,153,0.6)" stroke-width="1"/>
         <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58z"
             fill="rgba(120,120,120,0.25)" stroke="rgba(120,120,120,0.4)" stroke-width="1.2"/>
@@ -515,6 +545,33 @@ function buildIgnoreGroupsUI(node) {
     /* ── 优化：wheel 监听器只绑定一次，不再在 buildDom 中重复添加 ── */
     rootEl.addEventListener("wheel", forwardWheelToCanvas, { passive: false });
 
+    // Nodes 2.0 may reuse the Vue widget container after undo recreates the node.
+    // Mount this instance's DOM so its styles and handlers follow the live node.
+    let mountFrame = null;
+    function scheduleDomMount() {
+        if (mountFrame !== null) return;
+        mountFrame = requestAnimationFrame(() => {
+            mountFrame = null;
+            if (rootEl.isConnected || !node.graph?._nodes?.includes(node)) return;
+            const vueNode = document.querySelector(
+                `.lg-node[data-node-id="${CSS.escape(String(node.id))}"]`
+            );
+            const staleRoot = vueNode?.querySelector(".guhai-ig");
+            if (staleRoot && staleRoot !== rootEl) {
+                updateDynamicStyles();
+                staleRoot.replaceWith(rootEl);
+            }
+        });
+    }
+    const mountObserver = new MutationObserver(() => {
+        if (!rootEl.isConnected) scheduleDomMount();
+    });
+    mountObserver.observe(document.getElementById("graph-canvas-container") || document.body, {
+        childList: true,
+        subtree: true,
+    });
+    scheduleDomMount();
+
     let _lastBuildSig = "";
 
     function calcHeight() {
@@ -525,12 +582,10 @@ function buildIgnoreGroupsUI(node) {
 
     function buildStatefulSig() {
         const list = visible();
-        const effectiveColor = nameColor || "#a89961";
+        const effectiveColor = nameColor;
         let sig = list.map(g => {
-            const isOn = mode === "default"
-                ? (Array.isArray(activeSet) && activeSet.includes(g.title))
-                : g.title === active;
-            return g.title + (isOn ? ":1" : ":0");
+            const isOn = getGroupState(g) !== false;
+            return g.key + (isOn ? ":1" : ":0");
         }).join("\x00");
         sig += "|" + effectiveColor + "|" + (mode || "") + "|" + uiScale;
         return sig;
@@ -542,7 +597,7 @@ function buildIgnoreGroupsUI(node) {
         _lastBuildSig = sig;
 
         const list = visible();
-        const effectiveColor = nameColor || "#a89961";
+        const effectiveColor = nameColor;
 
         rootEl.innerHTML = "";
         /* ── 优化：移除了此处的 wheel 监听器重复绑定 ── */
@@ -565,7 +620,7 @@ function buildIgnoreGroupsUI(node) {
         if (!list.length) {
             const empty = document.createElement("div");
             empty.className = "guhai-ig-empty";
-            empty.textContent = filter.trim() ? t("无匹配的组") : t("工作流中无编组或空的编组");
+            empty.textContent = t("无匹配的非空组，请检查筛选设置");
             rootEl.appendChild(empty);
         } else {
             const h = calcHeight();
@@ -573,9 +628,7 @@ function buildIgnoreGroupsUI(node) {
             rootEl.style.height    = h + "px";
 
             list.forEach((g) => {
-                const isOn = mode === "default"
-                    ? activeSet.includes(g.title)
-                    : g.title === active;
+                const isOn = getGroupState(g) !== false;
 
                 const row = document.createElement("div");
                 row.className = "guhai-ig-row";
@@ -583,13 +636,22 @@ function buildIgnoreGroupsUI(node) {
                 const label = document.createElement("div");
                 label.className = "guhai-ig-label";
                 label.style.color = effectiveColor;
-                label.style.opacity = isOn ? "1" : "0.5";
-                label.textContent = g.title;
+                if (g.graph !== app.graph) {
+                    const arrow = document.createElement("span");
+                    arrow.style.color = "var(--guhai-ig-toggle-off)";
+                    arrow.style.fontSize = "0.67em";
+                    arrow.textContent = "↳ ";
+                    label.appendChild(arrow);
+                }
+                const title = document.createElement("span");
+                title.style.opacity = isOn ? "1" : "0.5";
+                title.textContent = g.title;
+                label.appendChild(title);
 
                 const toggle = document.createElement("div");
                 toggle.className = "guhai-ig-toggle" + (isOn ? " on" : "");
-                toggle.style.background = isOn ? effectiveColor : "#606060";
-                toggle.style.boxShadow = isOn ? "0 0 8px " + hexToRgba(effectiveColor, 0.35) : "none";
+                if (isOn) toggle.style.background = effectiveColor;
+                toggle.style.boxShadow = isOn ? `0 0 8px color-mix(in srgb, ${effectiveColor} 35%, transparent)` : "none";
 
                 const knob = document.createElement("div");
                 knob.className = "guhai-ig-knob";
@@ -599,7 +661,7 @@ function buildIgnoreGroupsUI(node) {
 
                 row.addEventListener("mousedown", (e) => {
                     e.preventDefault(); e.stopPropagation();
-                    handleToggle(g.title);
+                    handleToggle(g.key);
                 });
                 row.addEventListener("pointerdown", (e) => e.stopPropagation());
                 row.addEventListener("wheel", forwardWheelToCanvas, { passive: false });
@@ -613,7 +675,14 @@ function buildIgnoreGroupsUI(node) {
     const domWidget = node.addDOMWidget("guhai_ig", "ig_custom", rootEl, {
         serialize: false,
         hideOnZoom: false,
+        surfaces: { canvas: "shown", vueNode: "shown", panel: "never" },
     });
+
+    if (domWidget?.visibility?.surfaces) {
+        domWidget.visibility.surfaces.canvas = "shown";
+        domWidget.visibility.surfaces.panel = "never";
+        domWidget.visibility.surfaces.vueNode = "shown";
+    }
 
     if (domWidget) {
         domWidget.computeSize = function () {
@@ -628,137 +697,48 @@ function buildIgnoreGroupsUI(node) {
 
     let lastSig = "";
     let lastStateSig = "";
-    let _preserveActive = false;
 
     function refresh(forceApply) {
-        /* ── 优化：整个刷新周期内只调用一次 rawGroups ── */
         const cachedAll = rawGroups(true);
-
         const list = visible(cachedAll);
-        const currentVisibleTitles = new Set(list.map(g => g.title));
-        const sig  = list.map(g => g.title).join("\x00");
-        const listChanged = (sig !== lastSig);
+        const sig = list.map(g => g.key).join("\x00");
+        const listChanged = sig !== lastSig;
         lastSig = sig;
+        const stateChanged = syncExternalState(cachedAll);
 
-        let stateChanged = false;
-
-        if (mode === "default") {
-            if (!Array.isArray(activeSet)) {
-                activeSet = [];
-                cachedAll.forEach(g => {
-                    const gs = getGroupState(g, cachedAll);
-                    if (gs !== false) {
-                        activeSet.push(g.title);
-                    }
-                });
-                stateChanged = true;
-            } else {
-                const allTitles = new Set(cachedAll.map(g => g.title));
-                const before = activeSet.length;
-                activeSet = activeSet.filter(t => allTitles.has(t));
-                if (activeSet.length !== before) stateChanged = true;
-
-                if (listChanged) {
-                    list.forEach(g => {
-                        if (!prevVisibleTitles.has(g.title)) {
-                            const gs = getGroupState(g, cachedAll);
-                            const idx = activeSet.indexOf(g.title);
-                            if (gs === true && idx < 0) {
-                                activeSet.push(g.title);
-                                stateChanged = true;
-                            } else if (gs === false && idx >= 0) {
-                                activeSet.splice(idx, 1);
-                                stateChanged = true;
-                            }
-                        }
-                    });
-                }
-            }
-        } else {
-            if (!_preserveActive) {
-                const hasFilter = !!(filter.trim() || (colorFilter && colorFilter !== "none"));
-
-                if (active && !cachedAll.some(g => g.title === active)) {
-                    active = (mode === "always_one" && list.length) ? list[0].title : null;
-                    stateChanged = true;
-                }
-
-                if (active && hasFilter) {
-                    const filteredTitles = new Set(list.map(g => g.title));
-                    if (!filteredTitles.has(active)) {
-                        if (mode === "always_one" && list.length) {
-                            active = list[0].title;
-                        } else {
-                            active = null;
-                        }
-                        stateChanged = true;
-                    }
-                }
-
-                if (mode === "always_one" && !active && list.length) {
-                    active = list[0].title;
-                    stateChanged = true;
-                }
-            }
-        }
-
-        _preserveActive = false;
-        if (stateChanged) save();
-
-        if (forceApply || stateChanged || listChanged) {
-            selfChanging = true;
-            try {
-                list.forEach(g => {
-                    const isOn = mode === "default"
-                        ? activeSet.includes(g.title)
-                        : g.title === active;
-                    if (isOn) restoreGroup(g, cachedAll);
-                    else      bypassGroup(g, cachedAll);
-                });
-                try { app.graph.change(); } catch (_) {}
-            } finally {
-                selfChanging = false;
-            }
-        }
-
-        prevVisibleTitles = currentVisibleTitles;
-
+        // 刷新只同步界面；节点状态只由明确的开关操作修改。
         updateDynamicStyles();
         buildDom(forceApply || stateChanged || listChanged);
+        updateQuickFilter?.();
     }
 
 
-    function handleToggle(title) {
-        if (mode === "default") {
-            if (!Array.isArray(activeSet)) activeSet = [];
-            const list = visible();
-            const grp  = list.find(g => g.title === title);
-            const idx  = activeSet.indexOf(title);
-            const turnOn = idx < 0;
+    function handleToggle(key) {
+        const cachedAll = rawGroups(true);
+        const list = visible(cachedAll);
+        const grp = list.find(g => g.key === key);
+        if (!grp) return;
+        const isOn = getGroupState(grp, cachedAll) !== false;
 
-            if (turnOn) {
-                if (!activeSet.includes(title)) activeSet.push(title);
-                if (grp) {
-                    getAllNestedGroups(grp).forEach(ng => {
-                        if (!activeSet.includes(ng.title)) activeSet.push(ng.title);
-                    });
-                }
-            } else {
-                const offSet = new Set();
-                offSet.add(title);
-                if (grp) {
-                    getAllNestedGroups(grp).forEach(ng => offSet.add(ng.title));
-                }
-                activeSet = activeSet.filter(t => !offSet.has(t));
-            }
-        } else if (mode === "always_one") {
-            if (active === title) return;
-            active = title;
+        const onList = mode === "default" ? []
+            : list.filter(g => getGroupState(g, cachedAll) !== false);
+        // 外部操作导致多组同时开启时，点击任一组即可重新选中它。
+        if (isOn && (mode === "default" || onList.length === 1)) {
+            if (mode === "always_one") return;
+            bypassGroup(grp, cachedAll);
         } else {
-            if (active === title) { active = null; }
-            else { active = title; }
+            if (mode !== "default") {
+                list.forEach(g => {
+                    if (g !== grp && getGroupState(g, cachedAll) !== false) {
+                        bypassGroup(g, cachedAll);
+                    }
+                });
+            }
+            restoreGroup(grp, cachedAll);
         }
+        syncExternalState(cachedAll);
         save();
+        try { app.graph.change(); } catch (_) {}
         refresh(true);
     }
 
@@ -782,15 +762,18 @@ function buildIgnoreGroupsUI(node) {
 
         const pop = document.createElement("div");
         pop.id = "guhai_ig_pop";
+        pop.className = _uid + "-settings";
         Object.assign(pop.style, {
             position: "fixed",
             left: Math.min(x, innerWidth  - 280) + "px",
             top:  Math.min(y, innerHeight - 620) + "px",
-            background: "#2a2a2a", border: "1px solid #555",
+            background: "var(--guhai-ig-menu-bg)", border: "1px solid var(--border-color)",
             borderRadius: "8px", padding: "14px 18px",
             zIndex: "99999", minWidth: "250px",
             boxShadow: "0 4px 24px rgba(0,0,0,0.6)",
-            color: "#e0e0e0", fontFamily: "inherit",
+            backdropFilter: "blur(24px) saturate(150%)",
+            WebkitBackdropFilter: "blur(24px) saturate(150%)",
+            color: "var(--input-text)", fontFamily: "inherit",
         });
         pop.addEventListener("wheel", forwardWheelToCanvas, { passive: false });
 
@@ -798,7 +781,9 @@ function buildIgnoreGroupsUI(node) {
             if (overlay.parentNode) overlay.remove();
             if (pop.parentNode)     pop.remove();
             document.removeEventListener("keydown", onEsc);
-            document.removeEventListener("mousedown", closeColorPanel);
+            document.removeEventListener("mousedown", closeQuickPanel);
+            if (filterTimer !== null) clearTimeout(filterTimer);
+            updateQuickFilter = null;
             _settingsCleanup = null;
             if (_needsNodeHeightRefresh) {
                 _needsNodeHeightRefresh = false;
@@ -815,11 +800,11 @@ function buildIgnoreGroupsUI(node) {
         document.addEventListener("keydown", onEsc);
 
         function applyAll() {
+            const routeChanged = igDisable !== dRadioDisable.checked;
             filter      = fInput.value;
-            colorFilter = cFilter;
-            nameColor   = cInput.value || null;
             igDisable   = dRadioDisable.checked;
             sortOrder   = sSelect.value;
+            themeMode   = themeLight.checked ? "light" : "dark";
             const newMode = mSelect.value;
             const newScale = parseFloat(scaleInput.value) || 1.0;
 
@@ -830,22 +815,29 @@ function buildIgnoreGroupsUI(node) {
                 _needsNodeHeightRefresh = true;
             }
 
-            if (newMode !== mode) {
+            if (routeChanged) {
+                const cachedAll = rawGroups(true);
+                visible(cachedAll).filter(g => getGroupState(g, cachedAll) === false)
+                    .forEach(g => bypassGroup(g, cachedAll));
+            }
+
+            const modeChanged = newMode !== mode;
+            if (modeChanged) {
                 if (newMode === "default") {
-                    activeSet = visible().map(g => g.title);
+                    activeSet = visible().map(g => g.key);
                 } else if (newMode === "always_one") {
                     const fl = visible();
-                    const ft = new Set(fl.map(g => g.title));
+                    const ft = new Set(fl.map(g => g.key));
                     if (activeSet && activeSet.length) {
                         const match = activeSet.find(t => ft.has(t));
-                        active = match || (fl.length ? fl[0].title : null);
+                        active = match || (fl.length ? fl[0].key : null);
                     } else {
-                        active = fl.length ? fl[0].title : null;
+                        active = fl.length ? fl[0].key : null;
                     }
                     activeSet = null;
                 } else {
                     const fl = visible();
-                    const ft = new Set(fl.map(g => g.title));
+                    const ft = new Set(fl.map(g => g.key));
                     if (activeSet && activeSet.length) {
                         const match = activeSet.find(t => ft.has(t));
                         active = match || null;
@@ -860,10 +852,24 @@ function buildIgnoreGroupsUI(node) {
             } else {
                 if (mode === "always_one" && !active) {
                     const list = visible();
-                    if (list.length) active = list[0].title;
+                    if (list.length) active = list[0].key;
+                }
+            }
+            if (modeChanged && mode !== "default") {
+                const cachedAll = rawGroups(true);
+                const list = visible(cachedAll);
+                list.forEach(g => {
+                    if (g.key !== active && getGroupState(g, cachedAll) !== false) {
+                        bypassGroup(g, cachedAll);
+                    }
+                });
+                const selected = list.find(g => g.key === active);
+                if (selected && getGroupState(selected, cachedAll) === false) {
+                    restoreGroup(selected, cachedAll);
                 }
             }
             save();
+            try { app.graph.change(); } catch (_) {}
             refresh(true);
         }
 
@@ -871,7 +877,7 @@ function buildIgnoreGroupsUI(node) {
         titleEl.textContent = t("🎮  忽略多组_孤海 设置");
         Object.assign(titleEl.style, {
             fontSize: "15px", fontWeight: "bold", marginBottom: "14px",
-            color: "#e0e0e0", borderBottom: "1px solid #444", paddingBottom: "8px",
+            color: "var(--input-text)", borderBottom: "1px solid var(--border-color)", paddingBottom: "8px",
         });
         pop.appendChild(titleEl);
 
@@ -907,11 +913,11 @@ function buildIgnoreGroupsUI(node) {
         pop.appendChild(fLabel);
 
         const fInput = document.createElement("input");
-        fInput.type = "text"; fInput.value = filter; fInput.placeholder = t("留空 = 显示所有组");
+        fInput.type = "text"; fInput.value = filter; fInput.placeholder = t("留空 = 不限关键词");
         Object.assign(fInput.style, {
             width: "100%", padding: "5px 8px", fontSize: "13px",
-            background: "#1a1a1a", border: "1px solid #555", borderRadius: "4px",
-            color: "#e0e0e0", outline: "none", boxSizing: "border-box", marginBottom: "14px",
+            background: "var(--comfy-input-bg)", border: "1px solid var(--border-color)", borderRadius: "4px",
+            color: "var(--input-text)", outline: "none", boxSizing: "border-box", marginBottom: "14px",
         });
         pop.appendChild(fInput);
         let filterTimer = null;
@@ -920,106 +926,140 @@ function buildIgnoreGroupsUI(node) {
             filterTimer = setTimeout(applyAll, 200);
         });
 
-        const cLabel = document.createElement("div");
-        cLabel.textContent = t("颜色筛选");
-        Object.assign(cLabel.style, { fontSize: "13px", fontWeight: "bold", marginBottom: "4px" });
-        pop.appendChild(cLabel);
+        const quickLabel = document.createElement("div");
+        quickLabel.textContent = t("快速筛选");
+        Object.assign(quickLabel.style, { fontSize: "13px", fontWeight: "bold", marginBottom: "4px" });
+        pop.appendChild(quickLabel);
 
-        let cFilter = colorFilter || "none";
+        const quickContainer = document.createElement("div");
+        Object.assign(quickContainer.style, { position: "relative", width: "100%", marginBottom: "14px" });
 
-        const cdContainer = document.createElement("div");
-        Object.assign(cdContainer.style, { position: "relative", width: "100%", marginBottom: "14px" });
-
-        const cdTrigger = document.createElement("div");
-        Object.assign(cdTrigger.style, {
+        const quickTrigger = document.createElement("div");
+        Object.assign(quickTrigger.style, {
             width: "100%", padding: "5px 8px", fontSize: "13px",
-            background: "#1a1a1a", border: "1px solid #555", borderRadius: "4px",
-            color: "#e0e0e0", boxSizing: "border-box",
+            background: "var(--comfy-input-bg)", border: "1px solid var(--border-color)", borderRadius: "4px",
+            color: "var(--input-text)", boxSizing: "border-box",
             cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", userSelect: "none",
         });
-        const cdColorRect = document.createElement("span");
-        Object.assign(cdColorRect.style, {
-            display: "inline-block", width: "44px", height: "14px",
-            borderRadius: "2px", border: "1px solid #555", flexShrink: "0",
-        });
-        const cdColorText = document.createElement("span");
-        Object.assign(cdColorText.style, { flex: "1" });
-        const cdArrow = document.createElement("span");
-        cdArrow.textContent = "\u25BE";
-        Object.assign(cdArrow.style, { marginLeft: "auto", fontSize: "11px", color: "#888" });
-        cdTrigger.appendChild(cdColorRect); cdTrigger.appendChild(cdColorText); cdTrigger.appendChild(cdArrow);
+        const quickText = document.createElement("span");
+        quickText.style.flex = "1";
+        const quickArrow = document.createElement("span");
+        quickArrow.textContent = "\u25BE";
+        Object.assign(quickArrow.style, { marginLeft: "auto", fontSize: "11px", color: "var(--descrip-text)" });
+        quickTrigger.appendChild(quickText);
+        quickTrigger.appendChild(quickArrow);
+        quickContainer.appendChild(quickTrigger);
 
-        function updateColorPreview() {
-            if (cFilter === "none") {
-                cdColorRect.style.display = "none"; cdColorText.textContent = t("无");
-            } else if (cFilter === "__transparent__") {
-                cdColorRect.style.display = "inline-block"; cdColorRect.style.background = "transparent";
-                cdColorText.textContent = t("透明色");
-            } else {
-                cdColorRect.style.display = "inline-block"; cdColorRect.style.background = cFilter;
-                cdColorText.textContent = cFilter.toUpperCase();
-            }
-        }
-        updateColorPreview();
-        cdContainer.appendChild(cdTrigger);
-
-        let cdPanel = null;
-        function buildColorOptions() {
-            const allRaw = rawGroups();
-            const colorMap = new Map();
-            allRaw.forEach(g => { const c = g.color || "__transparent__"; if (!colorMap.has(c)) colorMap.set(c, g); });
-            const colors = Array.from(colorMap.keys());
-            if (cdPanel) { cdPanel.remove(); cdPanel = null; }
-            cdPanel = document.createElement("div");
-            Object.assign(cdPanel.style, {
-                position: "absolute", left: "0", right: "0", top: "calc(100% + 2px)",
-                background: "#1a1a1a", border: "1px solid #555", borderRadius: "4px",
-                zIndex: "100001", maxHeight: "200px", overflowY: "auto",
-                boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
+        let quickPanel = null;
+        let quickPanelSig = "";
+        updateQuickFilter = () => {
+            const groups = matchingGroups();
+            const count = groups.filter(g => selectedGroups === null || selectedGroups.has(g.selectionKey)).length;
+            quickText.textContent = t("已选 {count} / {total} 个组", { count, total: groups.length });
+            if (!quickPanel) return;
+            const sig = JSON.stringify(groups.map(g => [g.selectionKey, g.title, selectedGroups?.has(g.selectionKey)]));
+            if (sig === quickPanelSig) return;
+            quickPanelSig = sig;
+            const scrollTop = quickPanel.scrollTop;
+            quickPanel.innerHTML = "";
+            const selectAllRow = document.createElement("label");
+            Object.assign(selectAllRow.style, {
+                position: "sticky", top: "0", zIndex: "1",
+                display: "flex", alignItems: "center", gap: "8px",
+                padding: "9px 8px", marginBottom: "4px", fontSize: "13px", fontWeight: "bold",
+                background: "var(--guhai-ig-select-all-bg)", color: "var(--input-text)",
+                borderBottom: "1px solid var(--guhai-ig-list-divider)", cursor: "pointer",
             });
-            cdPanel.addEventListener("wheel", forwardWheelToCanvas, { passive: false });
-            function makeColorItem(bgColor, label, value, isTransparent, isNone) {
-                const item = document.createElement("div");
+            const selectAll = document.createElement("input");
+            selectAll.type = "checkbox";
+            selectAll.checked = groups.length > 0 && count === groups.length;
+            selectAll.indeterminate = count > 0 && count < groups.length;
+            selectAll.disabled = groups.length === 0;
+            Object.assign(selectAll.style, { margin: "0", flexShrink: "0", cursor: "pointer" });
+            selectAllRow.appendChild(selectAll);
+            selectAllRow.appendChild(document.createTextNode(t("全选")));
+            selectAll.addEventListener("change", () => {
+                if (selectedGroups === null) selectedGroups = new Set(rawGroups().map(g => g.selectionKey));
+                for (const g of groups) {
+                    if (selectAll.checked) selectedGroups.add(g.selectionKey);
+                    else selectedGroups.delete(g.selectionKey);
+                }
+                applyAll();
+                node.size = [calcWidth(), calcHeight()];
+            });
+            quickPanel.appendChild(selectAllRow);
+            for (const g of groups) {
+                const item = document.createElement("label");
                 Object.assign(item.style, {
                     display: "flex", alignItems: "center", gap: "8px",
-                    padding: "5px 8px", cursor: "pointer", fontSize: "13px", transition: "background 0.15s",
+                    padding: "5px 8px", cursor: "pointer", fontSize: "13px",
                 });
-                item.addEventListener("mouseenter", () => { item.style.background = "#3a3a3a"; });
+                item.addEventListener("mouseenter", () => { item.style.background = "var(--guhai-ig-list-hover)"; });
                 item.addEventListener("mouseleave", () => { item.style.background = "transparent"; });
-                if (!isNone) {
-                    const rect = document.createElement("span");
-                    Object.assign(rect.style, {
-                        display: "inline-block", width: "44px", height: "16px",
-                        borderRadius: "2px", border: "1px solid #555",
-                        background: isTransparent ? "transparent" : bgColor, flexShrink: "0",
-                    });
-                    item.appendChild(rect);
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = selectedGroups === null || selectedGroups.has(g.selectionKey);
+                Object.assign(checkbox.style, { margin: "0", flexShrink: "0", cursor: "pointer" });
+                item.appendChild(checkbox);
+                const text = document.createElement("span");
+                text.style.color = "var(--input-text)";
+                if (g.graph !== app.graph) {
+                    const arrow = document.createElement("span");
+                    arrow.style.color = "var(--guhai-ig-toggle-off)";
+                    arrow.style.fontSize = "0.67em";
+                    arrow.textContent = "↳ ";
+                    text.appendChild(arrow);
                 }
-                const txt = document.createElement("span");
-                txt.textContent = label; txt.style.color = "#fff"; item.appendChild(txt);
-                item.addEventListener("click", (e) => {
-                    e.stopPropagation(); cFilter = value; updateColorPreview();
-                    if (cdPanel) { cdPanel.remove(); cdPanel = null; } applyAll();
+                text.appendChild(document.createTextNode(g.title));
+                item.appendChild(text);
+                checkbox.addEventListener("change", () => {
+                    if (selectedGroups === null) selectedGroups = new Set(rawGroups().map(g => g.selectionKey));
+                    if (checkbox.checked) selectedGroups.add(g.selectionKey);
+                    else selectedGroups.delete(g.selectionKey);
+                    applyAll();
+                    node.size = [calcWidth(), calcHeight()];
                 });
-                return item;
+                quickPanel.appendChild(item);
             }
-            cdPanel.appendChild(makeColorItem("#2a2a2a", t("无"), "none", false, true));
-            colors.forEach(c => {
-                if (c === "__transparent__") { cdPanel.appendChild(makeColorItem("#2A2A2A", t("透明色"), "__transparent__", true, false)); }
-                else { cdPanel.appendChild(makeColorItem(c, c.toUpperCase(), c, false, false)); }
-            });
-            cdContainer.appendChild(cdPanel);
-        }
-        cdTrigger.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (cdPanel) { cdPanel.remove(); cdPanel = null; } else { buildColorOptions(); }
-        });
-        pop.appendChild(cdContainer);
-
-        const closeColorPanel = (e) => {
-            if (cdPanel && !cdContainer.contains(e.target)) { cdPanel.remove(); cdPanel = null; }
+            if (!groups.length) {
+                const empty = document.createElement("div");
+                empty.textContent = t("无匹配的组");
+                Object.assign(empty.style, { padding: "8px", fontSize: "13px", color: "var(--descrip-text)" });
+                quickPanel.appendChild(empty);
+            }
+            quickPanel.scrollTop = scrollTop;
         };
-        document.addEventListener("mousedown", closeColorPanel);
+        quickTrigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (quickPanel) {
+                quickPanel.remove();
+                quickPanel = null;
+                return;
+            }
+            rawGroups(true);
+            quickPanel = document.createElement("div");
+            Object.assign(quickPanel.style, {
+                position: "absolute", left: "18px", right: "18px",
+                top: quickContainer.offsetTop + quickContainer.offsetHeight + 2 + "px", bottom: "14px",
+                background: "var(--comfy-input-bg)", border: "1px solid var(--border-color)", borderRadius: "4px",
+                zIndex: "100001", overflowY: "auto", overscrollBehavior: "contain",
+                boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
+            });
+            quickPanel.addEventListener("wheel", (e) => e.stopPropagation());
+            pop.appendChild(quickPanel);
+            quickPanelSig = "";
+            updateQuickFilter();
+        });
+        updateQuickFilter();
+        pop.appendChild(quickContainer);
+
+        const closeQuickPanel = (e) => {
+            if (quickPanel && !quickContainer.contains(e.target) && !quickPanel.contains(e.target)) {
+                quickPanel.remove();
+                quickPanel = null;
+            }
+        };
+        document.addEventListener("mousedown", closeQuickPanel);
 
         const mLabel = document.createElement("div");
         mLabel.textContent = t("切换模式");
@@ -1029,8 +1069,8 @@ function buildIgnoreGroupsUI(node) {
         const mSelect = document.createElement("select");
         Object.assign(mSelect.style, {
             width: "100%", padding: "5px 8px", fontSize: "13px",
-            background: "#1a1a1a", border: "1px solid #555", borderRadius: "4px",
-            color: "#e0e0e0", outline: "none", boxSizing: "border-box", marginBottom: "14px",
+            background: "var(--comfy-input-bg)", border: "1px solid var(--border-color)", borderRadius: "4px",
+            color: "var(--input-text)", outline: "none", boxSizing: "border-box", marginBottom: "14px",
         });
         [["default",t("默认")],["always_one",t("始终开启1个")],["at_most_one",t("最多开启1个")]].forEach(([val, txt]) => {
             const opt = document.createElement("option"); opt.value = val; opt.textContent = txt; mSelect.appendChild(opt);
@@ -1046,8 +1086,8 @@ function buildIgnoreGroupsUI(node) {
         const sSelect = document.createElement("select");
         Object.assign(sSelect.style, {
             width: "100%", padding: "5px 8px", fontSize: "13px",
-            background: "#1a1a1a", border: "1px solid #555", borderRadius: "4px",
-            color: "#e0e0e0", outline: "none", boxSizing: "border-box", marginBottom: "14px",
+            background: "var(--comfy-input-bg)", border: "1px solid var(--border-color)", borderRadius: "4px",
+            color: "var(--input-text)", outline: "none", boxSizing: "border-box", marginBottom: "14px",
         });
         [["position",t("按位置")],["alphabet",t("按首字母")]].forEach(([val, txt]) => {
             const opt = document.createElement("option"); opt.value = val; opt.textContent = txt; sSelect.appendChild(opt);
@@ -1070,12 +1110,12 @@ function buildIgnoreGroupsUI(node) {
         scaleInput.step = "0.1";
         scaleInput.value = String(uiScale);
         Object.assign(scaleInput.style, {
-            flex: "1", height: "4px", appearance: "none", background: "#555",
+            flex: "1", height: "4px", appearance: "none", background: "var(--border-color)",
             borderRadius: "2px", outline: "none", cursor: "pointer",
         });
         const scaleVal = document.createElement("span");
         scaleVal.textContent = uiScale.toFixed(1) + "x";
-        Object.assign(scaleVal.style, { minWidth: "36px", fontSize: "12px", color: "#aaa", textAlign: "right" });
+        Object.assign(scaleVal.style, { minWidth: "36px", fontSize: "12px", color: "var(--descrip-text)", textAlign: "right" });
         scaleRow.appendChild(scaleInput);
         scaleRow.appendChild(scaleVal);
         pop.appendChild(scaleRow);
@@ -1087,32 +1127,54 @@ function buildIgnoreGroupsUI(node) {
 
         const tcLabel = document.createElement("div");
         tcLabel.textContent = t("主题颜色");
-        Object.assign(tcLabel.style, { fontSize: "13px", fontWeight: "bold", marginBottom: "4px" });
+        Object.assign(tcLabel.style, {
+            display: "flex", alignItems: "center", gap: "12px",
+            fontSize: "13px", fontWeight: "bold", marginBottom: "4px",
+        });
+        const themeDark = document.createElement("input");
+        const themeLight = document.createElement("input");
+        [[themeDark, "dark", t("深色")], [themeLight, "light", t("浅色")]].forEach(([radio, value, text]) => {
+            radio.type = "radio";
+            radio.name = _uid + "_theme_mode";
+            radio.value = value;
+            radio.checked = themeMode === value;
+            radio.style.cursor = "pointer";
+            const label = document.createElement("label");
+            Object.assign(label.style, {
+                display: "flex", alignItems: "center", gap: "4px",
+                fontWeight: "normal", cursor: "pointer",
+            });
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(text));
+            tcLabel.appendChild(label);
+            radio.addEventListener("change", applyAll);
+        });
         pop.appendChild(tcLabel);
 
         const colorRow = document.createElement("div");
         Object.assign(colorRow.style, { display: "flex", alignItems: "center", gap: "8px", marginBottom: "16px" });
 
         const cInput = document.createElement("input");
-        cInput.type = "color"; cInput.value = nameColor || "#a89961";
+        const initialColor = nameColor;
+        cInput.type = "color"; cInput.value = initialColor;
         Object.assign(cInput.style, {
             width: "36px", height: "28px", padding: "0",
-            border: "1px solid #555", borderRadius: "4px", background: "#1a1a1a", cursor: "pointer",
+            border: "1px solid var(--border-color)", borderRadius: "4px", background: "var(--comfy-input-bg)", cursor: "pointer",
         });
         colorRow.appendChild(cInput);
 
         const cHex = document.createElement("input");
-        cHex.type = "text"; cHex.value = nameColor || "#a89961";
+        cHex.type = "text"; cHex.value = initialColor;
         Object.assign(cHex.style, {
             flex: "1", padding: "5px 8px", fontSize: "13px",
-            background: "#1a1a1a", border: "1px solid #555", borderRadius: "4px",
-            color: "#e0e0e0", outline: "none", boxSizing: "border-box",
+            background: "var(--comfy-input-bg)", border: "1px solid var(--border-color)", borderRadius: "4px",
+            color: "var(--input-text)", outline: "none", boxSizing: "border-box",
         });
         colorRow.appendChild(cHex);
 
-        cInput.addEventListener("input", () => { cHex.value = cInput.value; applyAll(); });
+        cInput.addEventListener("input", () => { nameColor = cInput.value; cHex.value = cInput.value; applyAll(); });
         cHex.addEventListener("input", () => {
-            if (/^#[0-9a-fA-F]{6}$/.test(cHex.value)) { cInput.value = cHex.value; applyAll(); }
+            if (/^#[0-9a-fA-F]{6}$/.test(cHex.value)) { nameColor = cHex.value; cInput.value = cHex.value; applyAll(); }
         });
         pop.appendChild(colorRow);
 
@@ -1123,82 +1185,101 @@ function buildIgnoreGroupsUI(node) {
 
     node._guhaiShowSettings = showSettings;
     node._guhaiSyncGroups   = _guhaiSyncGroups;
+    node._guhaiSingleGroups = singleGroupsIn;
 
 
-    if (app.graph && typeof app.graph.change === "function") {
-        const origGraphChange = app.graph.change;
-        app.graph.change = function () {
-            if (!selfChanging) dirty = true;
-            return origGraphChange.apply(this, arguments);
-        };
+    let syncTimer = null;
+
+    function scheduleStateSync() {
+        if (!subscribed || document.hidden || syncTimer !== null) return;
+        // 仅由事件安排一次同步，同一批操作共用一个回调。
+        syncTimer = setTimeout(() => {
+            syncTimer = null;
+            if (!node.graph || document.hidden) return;
+            const cachedAll = rawGroups(true);
+            if (selectedGroups === null) {
+                selectedGroups = new Set(cachedAll.map(g => g.selectionKey));
+                save();
+            }
+            const list = visible(cachedAll);
+            const sig = list.map(g => g.key).join("\x00");
+            const stateSig = computeStateSig(list, cachedAll);
+            const listChanged = sig !== lastSig;
+            const stateChanged = stateSig !== lastStateSig;
+            if (listChanged || stateChanged) {
+                lastStateSig = stateSig;
+                syncExternalState(cachedAll);
+                lastSig = sig;
+                updateDynamicStyles();
+                buildDom(true);
+            }
+            updateQuickFilter?.();
+        }, 30);
     }
 
     function onKeyDown(e) {
         if ((e.ctrlKey || e.metaKey) &&
             (e.key === "m" || e.key === "b" || e.key === "M" || e.key === "B")) {
-            setTimeout(() => { dirty = true; }, 100);
+            scheduleStateSync();
         }
     }
-    document.addEventListener("keydown", onKeyDown);
 
-
-    let pageVisible = !document.hidden;
-    function onVisibilityChange() {
-        const nowVisible = !document.hidden;
-        if (nowVisible && !pageVisible) { pageVisible = true; dirty = true; }
-        else { pageVisible = nowVisible; }
+    function subscribeStateSync() {
+        if (subscribed) return;
+        subscribed = true;
+        rawGroups(true);
+        document.addEventListener("keydown", onKeyDown, true);
+        // rgthree 等扩展可能只修改 mode 并重绘，在操作结束后读取最终状态。
+        document.addEventListener("pointerup", scheduleStateSync, true);
+        document.addEventListener("click", scheduleStateSync, true);
+        document.addEventListener("visibilitychange", scheduleStateSync);
+        scheduleStateSync();
     }
-    document.addEventListener("visibilitychange", onVisibilityChange);
 
-
-    /* ── 优化：重构轮询循环，dirty 为 false 时跳过昂贵的状态签名计算 ── */
-    const timer = setInterval(() => {
-        if (!node.graph) {
-            clearInterval(timer);
-            document.removeEventListener("visibilitychange", onVisibilityChange);
-            document.removeEventListener("keydown", onKeyDown);
-            const s = document.getElementById(_styleId);
-            if (s) s.remove();
-            return;
+    function unsubscribeStateSync() {
+        subscribed = false;
+        if (syncTimer !== null) {
+            clearTimeout(syncTimer);
+            syncTimer = null;
         }
-
-        if (!app.graph || !app.graph._nodes || app.graph._nodes.indexOf(node) < 0) return;
-
-        if (!pageVisible) return;
-
-        if (dirty) {
-            dirty = false;
-            const cachedAll = rawGroups(true);
-            const list = visible(cachedAll);
-            const sig = list.map(g => g.title).join("\x00");
-            const listChanged = (sig !== lastSig);
-            const stateSig = computeStateSig(list, cachedAll);
-            const stateChanged = (stateSig !== lastStateSig);
-
-            if (listChanged || stateChanged) {
-                lastStateSig = stateSig;
-                selfChanging = true;
-                try {
-                    const syncChanged = syncExternalState(cachedAll);
-                    updateDynamicStyles();
-                    if (listChanged || syncChanged) {
-                        refresh(true);
-                    } else {
-                        buildDom(true);
-                    }
-                    try { app.graph.change(); } catch (_) {}
-                } finally {
-                    selfChanging = false;
-                }
-            }
+        graphWatchers.forEach(stop => stop());
+        graphWatchers.clear();
+        document.removeEventListener("keydown", onKeyDown, true);
+        document.removeEventListener("pointerup", scheduleStateSync, true);
+        document.removeEventListener("click", scheduleStateSync, true);
+        document.removeEventListener("visibilitychange", scheduleStateSync);
+        mountObserver.disconnect();
+        if (mountFrame !== null) {
+            cancelAnimationFrame(mountFrame);
+            mountFrame = null;
         }
-    }, 500);
+        if (_settingsCleanup) _settingsCleanup();
+        document.getElementById(_styleId)?.remove();
+    }
+
+    const origAdded = node.onAdded;
+    node.onAdded = function () {
+        const result = origAdded?.apply(this, arguments);
+        mountObserver.observe(document.getElementById("graph-canvas-container") || document.body, {
+            childList: true,
+            subtree: true,
+        });
+        subscribeStateSync();
+        updateDynamicStyles();
+        scheduleDomMount();
+        return result;
+    };
+    const origRemoved = node.onRemoved;
+    node.onRemoved = function () {
+        unsubscribeStateSync();
+        return origRemoved?.apply(this, arguments);
+    };
+    subscribeStateSync();
 
 
     updateDynamicStyles();
     refresh(false);
     lastStateSig = computeStateSig(visible());
-    dirty = false;
 
     node.size = [calcWidth(), calcHeight()];
 

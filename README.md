@@ -2,6 +2,12 @@
 
 English | [简体中文](README.zh-CN.md)
 
+**Auto Straighten Face requires dlib.** If it is missing, run `python -m pip install dlib-bin` in the ComfyUI environment and restart ComfyUI.
+
+[YouTube](https://www.youtube.com/channel/UCp-JXItSQ7LD9JXpKSgtLjg)
+
+New tools include Visual Outpaint, Image Color Match, Display Any GH, Kandinsky model loading and upscaling, and MiniMax H3 tiled restoration with separate encoding, sampling and assembly stages. Load Image now includes interactive cropping. Ignore Groups supports quick filtering and light or dark themes.
+
 ## Tutorials and workflows
 
 The original creator's resources are primarily in Chinese:
@@ -9,7 +15,7 @@ The original creator's resources are primarily in Chinese:
 - [Youtube](www.youtube.com/@JunkunStudio)
 
 
-An English-localized edition of Goohai's ComfyUI toolbox, with 96 registered backend nodes and custom frontend widgets. It covers image loading and batch processing, DPI-aware saving, masks, face alignment, ID photos, print layouts, colors, image/video comparison, and Qwen Image tools.
+An English-localized edition of Goohai's ComfyUI toolbox, with 105 registered backend nodes and custom frontend widgets. It covers image loading and batch processing, DPI-aware saving, masks, face alignment, ID photos, print layouts, colors, image/video comparison, and Qwen Image tools.
 
 ## English localization
 
@@ -56,11 +62,11 @@ git pull
 python -m pip install -r requirements.txt
 ```
 
-Main dependencies include OpenCV, SciPy, scikit-image, matplotlib, MediaPipe (>= 0.10.20), and dlib-bin (>= 19.24.6). The repository includes the five-landmark dlib model, `shape_predictor_5_face_landmarks.dat`. The existing requirements file uses the Tsinghua PyPI mirror.
+Main dependencies include OpenCV, SciPy, scikit-image, matplotlib, MediaPipe (>= 0.10.20), and optional dlib-bin (>= 19.24.6). The repository includes the five-landmark dlib model, `shape_predictor_5_face_landmarks.dat`. The existing requirements file uses the Tsinghua PyPI mirror.
 
 ## Features
 
-Most nodes appear under **Goohai Tools**, with additional **Goohai Custom**, **Marriage Photos**, and functional subcategories. Original Chinese identifiers remain unchanged internally.
+Most nodes appear under **Goohai Tools**, with additional functional subcategories such as **Image**, **Masks**, and **Logic**. Original Chinese identifiers remain unchanged internally.
 
 | Area | Nodes and capabilities |
 | --- | --- |
@@ -68,7 +74,7 @@ Most nodes appear under **Goohai Tools**, with additional **Goohai Custom**, **M
 | Batch processing | Batch Switch, Batch Progress, Ignore Groups, Split String by Type. |
 | Saving | Save Image JPG with configurable DPI and filename variables; Save Image (Advanced) with format, naming, metadata, and batch controls. |
 | Video | Save Video combines an image sequence and audio into H.264 MP4. |
-| Dimensions | Preset Size, Ratio and Resolution, Long Edge Short Edge, Kontext aspect ratio selectors. |
+| Dimensions | Preset Size, Ratio and Resolution, Long and Short Edges, Kontext aspect ratio selectors. |
 | Resizing | Resize Image V2, Resize Image by Pixel Count, Resize Image (Range). |
 | Cropping and rotation | Crop Image by Ratio, Crop Image (Protect Subject), Rotate Image. |
 | Canvas extension | Outpaint Canvas by target size, aspect ratio, or direction. |

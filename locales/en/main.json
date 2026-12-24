@@ -1,17 +1,19 @@
 {
   "nodeCategories": {
-    "孤海工具箱": "Goohai Tools",
-    "提示词": "Prompt",
-    "条件": "Conditioning",
-    "图像": "Image",
-    "GoohaiTools": "GoohaiTools",
-    "视频": "Video",
-    "image": "image",
-    "孤海定制": "Goohai Custom",
+    "💧孤海工具箱": "💧Goohai Tools",
+    "数值": "Numbers",
+    "文件": "Files",
+    "颜色": "Color",
     "排版": "Layout",
-    "🔵孤海": "🔵Goohai",
-    "常用工具": "Utilities",
-    "孤海": "Goohai",
-    "结婚登记照": "Marriage Photos"
+    "文本": "Text",
+    "证件照": "ID Photos",
+    "图像": "Image",
+    "模型": "Models",
+    "视频": "Video",
+    "提示词": "Prompts",
+    "逻辑": "Logic",
+    "条件": "Conditioning",
+    "遮罩": "Masks",
+    "注释": "Notes"
   }
 }

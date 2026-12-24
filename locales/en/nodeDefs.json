@@ -240,6 +240,10 @@
       },
       "图像_10": {
         "name": "Image_10"
+      },
+      "自定义skill": {
+        "name": "Custom Skill",
+        "tooltip": "Supply a skill or instruction as the system prompt. Leave empty to use the built-in prompt."
       }
     },
     "outputs": {
@@ -267,7 +271,9 @@
           "宽度大小": "Width",
           "高度大小": "Height",
           "左右上下": "Left to Right, Top to Bottom",
-          "左右下上": "Left to Right, Bottom to Top"
+          "左右下上": "Left to Right, Bottom to Top",
+          "上下左右": "Top to Bottom, Left to Right",
+          "下上左右": "Bottom to Top, Left to Right"
         }
       },
       "正反顺序": {
@@ -284,7 +290,20 @@
         "name": "Filter Count"
       },
       "分组阈值": {
-        "name": "Grouping Threshold"
+        "name": "Grouping Threshold",
+        "tooltip": "Grouping tolerance as a percentage of average width or height, depending on sort direction."
+      },
+      "masks": {
+        "name": "masks",
+        "tooltip": "Sort by the largest connected region but keep each complete mask. Seg takes priority."
+      },
+      "舍弃因子": {
+        "name": "Discard Factor",
+        "tooltip": "Set to zero to disable filtering. Nonzero values exclude edge regions before estimating the reference size."
+      },
+      "合并遮罩": {
+        "name": "Merge Masks",
+        "tooltip": "Combine filtered masks. Segments stay separate."
       }
     },
     "outputs": {
@@ -622,6 +641,9 @@
       },
       "保留透明通道": {
         "name": "Keep Alpha Channel"
+      },
+      "crop": {
+        "name": "crop"
       }
     },
     "outputs": {
@@ -1531,6 +1553,9 @@
       },
       "遮罩": {
         "name": "Mask"
+      },
+      "外补颜色": {
+        "name": "Padding Color"
       }
     },
     "outputs": {
@@ -1571,6 +1596,9 @@
       },
       "遮罩": {
         "name": "Mask"
+      },
+      "外补颜色": {
+        "name": "Padding Color"
       }
     },
     "outputs": {
@@ -1618,6 +1646,9 @@
       },
       "遮罩": {
         "name": "Mask"
+      },
+      "外补颜色": {
+        "name": "Padding Color"
       }
     },
     "outputs": {
@@ -2134,7 +2165,8 @@
   },
   "忽略多组孤海": {
     "display_name": "Ignore Groups Goohai",
-    "outputs": {}
+    "outputs": {},
+    "inputs": {}
   },
   "GuHaiParameterSummary": {
     "display_name": "Goohai Batch Switch",
@@ -3632,6 +3664,9 @@
       },
       "背景图像": {
         "name": "Background Image"
+      },
+      "颜色还原强度": {
+        "name": "Color Restoration Strength"
       }
     },
     "outputs": {
@@ -3846,5 +3881,328 @@
         "name": "Straightened Image"
       }
     }
+  },
+  "孤海外补画板可视化": {
+    "display_name": "Visual Outpaint",
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      },
+      "2": {
+        "name": "Has Padding"
+      }
+    },
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "单位": {
+        "name": "Unit",
+        "options": {
+          "像素": "Pixels",
+          "百分比": "Percentage"
+        }
+      },
+      "左": {
+        "name": "Left"
+      },
+      "右": {
+        "name": "Right"
+      },
+      "上": {
+        "name": "Top"
+      },
+      "下": {
+        "name": "Bottom"
+      },
+      "最大输出长边": {
+        "name": "Max Output Long Edge"
+      },
+      "整除数": {
+        "name": "Divisor"
+      },
+      "外补颜色": {
+        "name": "Padding Color"
+      },
+      "遮罩": {
+        "name": "Mask"
+      },
+      "gh_visual_ratio": {
+        "name": "gh_visual_ratio"
+      },
+      "gh_visual_layout": {
+        "name": "gh_visual_layout"
+      }
+    }
+  },
+  "加载kandinsky模型": {
+    "display_name": "Load Kandinsky Model",
+    "outputs": {
+      "0": {
+        "name": "Model"
+      }
+    },
+    "inputs": {
+      "模型": {
+        "name": "Model"
+      }
+    },
+    "description": "Load a Kandinsky ImageSR 2.0 BF16 or INT8 model."
+  },
+  "Kandinsky图像超分": {
+    "display_name": "Kandinsky Image Upscale",
+    "outputs": {
+      "0": {
+        "name": "Image"
+      }
+    },
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "放大倍数": {
+        "name": "Scale Factor"
+      },
+      "创造力": {
+        "name": "Creativity"
+      },
+      "输入长边": {
+        "name": "Input Long Edge"
+      },
+      "模型": {
+        "name": "Model"
+      },
+      "VAE": {
+        "name": "VAE"
+      }
+    }
+  },
+  "Minimax H3 图像高清修复 分块": {
+    "display_name": "MiniMax H3 Tiled Image Restoration",
+    "outputs": {
+      "0": {
+        "name": "Image"
+      }
+    },
+    "inputs": {
+      "图像": {
+        "name": "Image"
+      },
+      "LoRA": {
+        "name": "LoRA"
+      },
+      "LoRA强度": {
+        "name": "LoRA Strength"
+      },
+      "提示词": {
+        "name": "Prompt"
+      },
+      "输出长边": {
+        "name": "Output Long Edge"
+      },
+      "分块尺寸": {
+        "name": "Tile Size"
+      },
+      "视觉编码尺寸": {
+        "name": "Vision Encoding Size",
+        "options": {
+          "跟随分块": "Match Tile"
+        },
+        "tooltip": "Set the short edge for VAE encoding. Match Tile keeps the tile size."
+      },
+      "种子值": {
+        "name": "Seed"
+      },
+      "步数": {
+        "name": "Steps"
+      },
+      "采样器": {
+        "name": "Sampler"
+      },
+      "调度器": {
+        "name": "Scheduler"
+      },
+      "颜色匹配": {
+        "name": "Color Match"
+      },
+      "释放模型": {
+        "name": "Unload Models",
+        "tooltip": "Unload models after restoration while retaining conditioning and tile caches."
+      },
+      "LoRA2": {
+        "name": "LoRA2"
+      },
+      "LoRA2强度": {
+        "name": "LoRA 2 Strength"
+      },
+      "LoRA数量": {
+        "name": "LoRA Count"
+      },
+      "模型": {
+        "name": "Model",
+        "tooltip": "Use the connected model with any enabled LoRAs."
+      },
+      "CLIP": {
+        "name": "CLIP",
+        "tooltip": "A connected CLIP overrides the selection."
+      },
+      "VAE": {
+        "name": "VAE",
+        "tooltip": "A connected VAE overrides the selection."
+      }
+    },
+    "description": "Restore images in overlapping tiles with 256 px minimum overlap, 96 px feathering, alignment and color correction."
+  },
+  "H3TiledEncodeGH": {
+    "display_name": "H3 Tile Encode",
+    "outputs": {},
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "clip": {
+        "name": "clip"
+      },
+      "vae": {
+        "name": "vae"
+      },
+      "prompt": {
+        "name": "prompt"
+      },
+      "output_long_edge": {
+        "name": "output_long_edge"
+      },
+      "tile_size": {
+        "name": "tile_size"
+      },
+      "owner": {
+        "name": "owner"
+      },
+      "vision_size": {
+        "name": "vision_size"
+      }
+    }
+  },
+  "H3TiledSampleGH": {
+    "display_name": "H3 Tile Sampling",
+    "outputs": {},
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "model": {
+        "name": "model"
+      },
+      "vae": {
+        "name": "vae"
+      },
+      "conditions": {
+        "name": "conditions"
+      },
+      "seed": {
+        "name": "seed"
+      },
+      "steps": {
+        "name": "steps"
+      },
+      "sampler_name": {
+        "name": "sampler_name"
+      },
+      "scheduler": {
+        "name": "scheduler"
+      },
+      "owner": {
+        "name": "owner"
+      }
+    }
+  },
+  "H3TiledFinishGH": {
+    "display_name": "H3 Tile Assembly",
+    "outputs": {},
+    "inputs": {
+      "image": {
+        "name": "image"
+      },
+      "tiles": {
+        "name": "tiles"
+      },
+      "color_match": {
+        "name": "color_match"
+      },
+      "owner": {
+        "name": "owner"
+      },
+      "release_models": {
+        "name": "release_models"
+      },
+      "model": {
+        "name": "model"
+      },
+      "clip": {
+        "name": "clip"
+      },
+      "vae": {
+        "name": "vae"
+      },
+      "release_model": {
+        "name": "release_model"
+      },
+      "release_clip": {
+        "name": "release_clip"
+      },
+      "release_vae": {
+        "name": "release_vae"
+      }
+    }
+  },
+  "💧图像颜色匹配": {
+    "display_name": "Image Color Match",
+    "outputs": {
+      "0": {
+        "name": "Image"
+      }
+    },
+    "inputs": {
+      "目标图像": {
+        "name": "Target Image"
+      },
+      "参考图像": {
+        "name": "Reference Image"
+      },
+      "遮罩": {
+        "name": "Mask",
+        "tooltip": "Sample above a 0.5 threshold and feather 5 pixels inward. Preserve colors outside the mask."
+      },
+      "启用": {
+        "name": "Enabled"
+      },
+      "方法": {
+        "name": "Method",
+        "options": {
+          "精确": "Precise"
+        },
+        "tooltip": "Precise corrects small offsets and scale differences while preserving target structure and texture."
+      }
+    }
+  },
+  "GoohaiDisplayAny": {
+    "display_name": "Display Any GH",
+    "outputs": {
+      "0": {
+        "name": "Any"
+      }
+    },
+    "inputs": {
+      "gh_input_type": {
+        "name": "gh_input_type"
+      },
+      "Any": {
+        "name": "Any"
+      }
+    },
+    "description": "Preview and pass through the input unchanged. Runs on demand when connected downstream."
   }
 }

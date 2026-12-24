@@ -1,5 +1,7 @@
 import math
 
+import cv2
+import numpy as np
 import torch
 
 import comfy.model_management
@@ -12,8 +14,16 @@ ROUND_TO = 32
 MAX_RESOLUTION = 4096
 MAX_SINGLE_SIDE_CROP = 64
 MAX_REFERENCE_AREA = 2048 * 2048
+MASK_VISIBLE_THRESHOLD = 0.02
+MASK_MIN_AREA_RATIO = 0.002
+MASK_EXPAND_PIXELS = 30
+MASK_FEATHER_PIXELS = 10
 REFERENCE_SIZE_OPTIONS = ["自动", "768", "1024", "1344", "1536", "2048"]
 RESTORE_INFO_TYPE = "QWEN_IMAGE_21_GH_RESTORE_INFO"
+
+
+def _round_latent_size(value):
+    return max(ROUND_TO, ((int(value) + ROUND_TO // 2) // ROUND_TO) * ROUND_TO)
 
 
 def _valid_image(image):
@@ -85,7 +95,7 @@ def _resize_contain_black(image, width, height):
 
     left = (width - content_width) // 2
     top = (height - content_height) // 2
-    canvas = image.new_zeros((1, height, width, image.shape[-1]))
+    canvas = image.new_full((1, height, width, image.shape[-1]), 128.0 / 255.0)
     if image.shape[-1] > 3:
         canvas[:, :, :, 3:] = 1.0
     canvas[:, top:top + content_height, left:left + content_width] = resized
@@ -100,7 +110,7 @@ def _resize_contain_black(image, width, height):
         "padding_top": top,
         "padding_right": width - left - content_width,
         "padding_bottom": height - top - content_height,
-        "fill_value": 0.0,
+        "fill_value": 128.0 / 255.0,
     }
 
 
@@ -108,15 +118,21 @@ def _valid_mask(mask):
     return isinstance(mask, torch.Tensor) and mask.ndim >= 2 and mask.numel() > 0 and mask.shape[-2] > 0 and mask.shape[-1] > 0
 
 
+def _clear_mask_residual(mask):
+    """Keep visually meaningful mask values and remove near-black alpha noise."""
+    return torch.where(mask > MASK_VISIBLE_THRESHOLD, mask, torch.zeros_like(mask))
+
+
 def _prepare_mask(mask, source_width, source_height):
     if mask.ndim == 2:
         mask = mask.unsqueeze(0)
     mask = mask[:1].reshape((1, 1, mask.shape[-2], mask.shape[-1]))
-    mask = mask.clamp(0.0, 1.0)
-    if torch.count_nonzero(mask) == 0:
+    mask = _clear_mask_residual(mask.clamp(0.0, 1.0))
+    nonzero_ratio = torch.count_nonzero(mask).item() / mask.numel()
+    if nonzero_ratio <= MASK_MIN_AREA_RATIO:
         # Both ComfyUI's empty 64x64 placeholder and a true all-black mask
-        # mean that no local mask was supplied. Let the caller use the normal
-        # full-image path instead of allocating or propagating a mask.
+        # or a mask whose visible area is no more than 0.2% of its canvas mean
+        # that no local mask was supplied. Use the full-image path instead.
         return None
     if mask.shape[-2:] != (source_height, source_width):
         mask = comfy.utils.common_upscale(mask, source_width, source_height, "bilinear", "disabled")
@@ -138,6 +154,32 @@ def _resize_mask_contain(mask, width, height, info):
     top = info["content_top"]
     canvas[:, :, top:top + content_height, left:left + content_width] = resized
     return canvas
+
+
+def _expand_and_feather_mask(mask):
+    """Expand and feather a mask after it has reached the latent canvas size."""
+    original_device = mask.device
+    original_dtype = mask.dtype
+    masks = mask.detach().reshape((-1, mask.shape[-2], mask.shape[-1])).to(
+        device="cpu", dtype=torch.float32
+    ).numpy()
+
+    expand_size = MASK_EXPAND_PIXELS * 2 + 1
+    expand_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (expand_size, expand_size))
+    feather_size = MASK_FEATHER_PIXELS * 2 + 1
+    processed = []
+    for item in masks:
+        item = cv2.dilate(item, expand_kernel, iterations=1)
+        item = cv2.GaussianBlur(
+            item,
+            (feather_size, feather_size),
+            sigmaX=MASK_FEATHER_PIXELS,
+            sigmaY=MASK_FEATHER_PIXELS,
+        )
+        processed.append(np.clip(item, 0.0, 1.0))
+
+    output = torch.from_numpy(np.stack(processed, axis=0)).reshape(mask.shape)
+    return output.to(device=original_device, dtype=original_dtype)
 
 
 def _cover_crop_is_small(source_width, source_height, target_width, target_height):
@@ -177,12 +219,12 @@ class TextEncodeQwenImage21GH:
     RETURN_TYPES = ("CONDITIONING", "CONDITIONING", "LATENT", RESTORE_INFO_TYPE)
     RETURN_NAMES = ("positive", "negative", "latent", "info")
     FUNCTION = "encode"
-    CATEGORY = "孤海工具箱/条件"
+    CATEGORY = "💧孤海工具箱/条件"
     DESCRIPTION = "Qwen Image 2.1 conditioning with stable reference slots and aspect-safe reference sizing."
 
     def encode(self, clip, prompt, negative_prompt, mode, latent_width, latent_height, vae=None, mask=None, ref_image_size="自动", **kwargs):
-        if latent_width < ROUND_TO or latent_height < ROUND_TO or latent_width % ROUND_TO != 0 or latent_height % ROUND_TO != 0:
-            raise ValueError("Text Encode Qwen Image 2.1 GH：latent 宽和高必须不小于 32，且为 32 的倍数。")
+        latent_width = _round_latent_size(latent_width)
+        latent_height = _round_latent_size(latent_height)
 
         images = {
             index: kwargs.get(f"image_{index:02d}")
@@ -199,7 +241,7 @@ class TextEncodeQwenImage21GH:
         if primary is not None:
             primary_matches_target = _cover_crop_is_small(
                 primary.shape[2], primary.shape[1], latent_width, latent_height
-            ) and latent_width * latent_height <= MAX_REFERENCE_AREA
+            )
             if not primary_matches_target and ref_image_size == "自动" and len(images) <= 2:
                 # Preserve the original 1–2 image behavior: a far-aspect-ratio
                 # primary reference establishes the shared rounded area for
@@ -225,7 +267,7 @@ class TextEncodeQwenImage21GH:
             "padding_top": 0,
             "padding_right": 0,
             "padding_bottom": 0,
-            "fill_value": 0.0,
+            "fill_value": 128.0 / 255.0,
         }
         for index in range(1, MAX_IMAGES + 1):
             image = images.get(index)
@@ -251,6 +293,7 @@ class TextEncodeQwenImage21GH:
                     else:
                         mask_crop = "center" if index == 1 else "disabled"
                         prepared_mask = _resize_mask(source_mask, width, height, mask_crop)
+                    prepared_mask = _expand_and_feather_mask(prepared_mask)
 
             images_vl.append(_prepare_vision_image(prepared))
             if vae is not None:
@@ -263,9 +306,12 @@ class TextEncodeQwenImage21GH:
         positive = clip.encode_from_tokens_scheduled(
             clip.tokenize(prompt, images=images_vl, keep_vision=keep_vision, prevent_empty_text=True)
         )
-        negative = clip.encode_from_tokens_scheduled(
-            clip.tokenize(negative_prompt, images=images_vl, keep_vision=keep_vision, prevent_empty_text=True)
-        )
+        # This node is intended for CFG=1 workflows, where ComfyUI skips the
+        # unconditional branch during sampling. Keep the negative input/output
+        # ports for workflow compatibility, but avoid a second Qwen text/
+        # vision encoding pass. If CFG is raised above 1 downstream, the
+        # negative prompt will intentionally have no effect.
+        negative = positive
         if ref_latents:
             values = {"reference_latents": ref_latents}
             positive = node_helpers.conditioning_set_values(positive, values, append=True)
@@ -295,7 +341,7 @@ class RestoreQwenImage21GH:
     RETURN_TYPES = ("IMAGE",)
     RETURN_NAMES = ("image",)
     FUNCTION = "restore"
-    CATEGORY = "孤海工具箱/图像"
+    CATEGORY = "💧孤海工具箱/图像"
     DESCRIPTION = "Removes the black canvas added by Text Encode Qwen Image 2.1 GH fill mode."
 
     def restore(self, image, info):

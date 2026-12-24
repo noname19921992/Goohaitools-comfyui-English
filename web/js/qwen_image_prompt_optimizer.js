@@ -1,13 +1,17 @@
 import { t } from "./goohai_i18n.js";
 import { app } from "../../../scripts/app.js";
+import { api } from "../../../scripts/api.js";
 
 const MAX_IMAGES = 10;
 const NODE_NAME = "QwenImagePromptOptimizer";
+const SKILL_INPUT_NAME = "自定义skill";
 const PROMPT_HEIGHT_PROPERTY = "qwen_prompt_height";
 const MIN_PROMPT_HEIGHT = 64;
 const SEED_WIDGET_NAMES = new Set(["种子值", "seed"]);
 const SEED_MODE_WIDGET_NAMES = new Set(["种子模式", "seed_mode"]);
 const LAST_SEED_MODE_PROPERTY = "goohai_last_executed_seed_mode";
+const LLAMA_STATUS_ROUTE = "/goohai/qwen_image_prompt_optimizer/llama_status";
+const LLAMA_INSTALL_ROUTE = "/goohai/qwen_image_prompt_optimizer/install_llama";
 const imageName = (index) => `图像_${String(index + 1).padStart(2, "0")}`;
 const isImageInput = (slot) => {
     const name = String(slot?.name || "");
@@ -18,8 +22,95 @@ function connected(slot) {
     return slot?.link != null;
 }
 
+function syncSkillInput(node) {
+    if (!node.inputs?.some((input) => input.name === SKILL_INPUT_NAME)) {
+        node.addInput(SKILL_INPUT_NAME, "STRING", { shape: 7 });
+    }
+    const inputs = node.inputs;
+    // New frontends resolve input.link by its current slot index, so capture
+    // link ownership before changing the input order.
+    const links = node.graph?.links;
+    const inputLinks = inputs.map((input) => {
+        const id = input.link;
+        return id == null ? null : (links?.get ? links.get(id) : links?.[id]);
+    });
+    const originalInputs = [...inputs];
+    const skillIndex = inputs.findIndex((input) => input.name === SKILL_INPUT_NAME);
+    const [skill] = inputs.splice(skillIndex, 1);
+    skill.label = "skill";
+    skill.localized_name = "skill";
+    const targetIndex = inputs.findLastIndex((input) => isImageInput(input)) + 1;
+    inputs.splice(targetIndex, 0, skill);
+    const movedLinks = originalInputs.flatMap((input, index) => {
+        const link = inputLinks[index];
+        const target = inputs.indexOf(input);
+        return link && link.target_slot !== target ? [{ link, target }] : [];
+    });
+    // Free the old targets first: the topology store rejects occupied targets
+    // when both skill and a displaced widget input have connections.
+    movedLinks.forEach(({ link }, index) => { link.target_slot = inputs.length + index; });
+    movedLinks.forEach(({ link, target }) => { link.target_slot = target; });
+}
+
 function promptWidget(node) {
     return node.widgets?.find((item) => item.name === "用户提示词" || item.name === "user_prompt");
+}
+
+function installBypassHook() {
+    if (app._goohaiQwenBypassHook) return;
+    const originalGraphToPrompt = app.graphToPrompt;
+    app.graphToPrompt = async function (graph = this.rootGraph || this.graph) {
+        const bypassed = [];
+        function visit(currentGraph, path = []) {
+            for (const node of currentGraph._nodes || []) {
+                const nodePath = [...path, node.id];
+                if ((node.comfyClass === NODE_NAME || node.type === NODE_NAME) && node.mode === 4) {
+                    bypassed.push({ node, id: nodePath.join(":"), widget: promptWidget(node) });
+                }
+                if (node.isSubgraphNode?.()) visit(node.subgraph, nodePath);
+            }
+        }
+        visit(graph);
+        if (!bypassed.length) return originalGraphToPrompt.apply(this, arguments);
+
+        // Serialize real prompt connections instead of ComfyUI's type-based bypass,
+        // which can select skill or an unconnected input. No inference runs here.
+        for (const { node } of bypassed) node.mode = 0;
+        let prompt;
+        try {
+            prompt = await originalGraphToPrompt.call(this, graph);
+        } finally {
+            for (const { node } of bypassed) {
+                if (node.mode === 0) node.mode = 4;
+            }
+        }
+        for (const { id, widget } of bypassed) {
+            const inputs = prompt.output[id]?.inputs;
+            if (!inputs) continue;
+            inputs["用户提示词"] ??= widget?.value ?? "";
+            inputs.goohai_bypass = true;
+            delete inputs[SKILL_INPUT_NAME];
+            for (const name of Object.keys(inputs)) {
+                if (isImageInput({ name })) delete inputs[name];
+            }
+        }
+        // Keep saved workflows in bypass mode; only the API prompt executes
+        // the inexpensive string normalization above the model-loading path.
+        const bypassIds = new Set(bypassed.map(({ node }) => node));
+        function restoreWorkflow(savedGraph, liveGraph) {
+            for (const saved of savedGraph.nodes || []) {
+                const node = liveGraph.getNodeById(saved.id);
+                if (bypassIds.has(node)) saved.mode = 4;
+            }
+            for (const saved of savedGraph.definitions?.subgraphs || []) {
+                const subgraph = liveGraph.subgraphs?.get(saved.id);
+                if (subgraph) restoreWorkflow(saved, subgraph);
+            }
+        }
+        restoreWorkflow(prompt.workflow, graph);
+        return prompt;
+    };
+    app._goohaiQwenBypassHook = true;
 }
 
 function updateSeedWidget(node, seed) {
@@ -31,6 +122,78 @@ function updateSeedWidget(node, seed) {
 
 function widgetValue(node, names) {
     return node.widgets?.find((item) => names.has(item.name))?.value;
+}
+
+function dependencyMessage(message, success = false) {
+    const text = String(message || t("未知错误"));
+    const escaped = text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;")
+        .replaceAll("\n", "<br>");
+    const content = success
+        ? `<div style="display:flex;align-items:flex-start;gap:12px;color:#48c774;line-height:1.7;">`
+            + `<span style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#48c774;color:#fff;font-size:20px;font-weight:700;line-height:1;">✓</span>`
+            + `<div>${escaped}</div></div>`
+        : escaped;
+    if (app.ui?.dialog?.show) app.ui.dialog.show(content);
+    else window.alert(text);
+}
+
+async function installLlamaDependencyButton(node) {
+    if (node._goohaiLlamaDependencyChecked) return;
+    node._goohaiLlamaDependencyChecked = true;
+    let status;
+    try {
+        const response = await api.fetchApi(LLAMA_STATUS_ROUTE, { cache: "no-store" });
+        if (!response.ok) return;
+        status = await response.json();
+    } catch {
+        return;
+    }
+    if (!status?.needs_install || node._goohaiLlamaInstallWidget) return;
+    const canInstall = status.supported === true;
+    const label = t("llama-cpp需0.3.48以上，点击自动安装");
+    const widget = node.addWidget("button", label, null, async () => {
+        if (!canInstall) {
+            dependencyMessage(`${status.reason}\n${t("请从以下地址手动安装：")}\n${status.release_url}`);
+            window.open(status.release_url, "_blank", "noopener,noreferrer");
+            return;
+        }
+        const confirmed = window.confirm(
+            `${status.installed_version ? `${t("当前 llama-cpp-python 版本：")}${status.installed_version}` : t("当前未安装 llama-cpp-python")}`
+            + `\n\n${t("将使用当前 ComfyUI 的 Python 自动安装匹配 {backend} 的最新官方 wheel。安装后必须完全重启 ComfyUI。", { backend: status.backend })}`
+            + t("此安装需从github下载轮子，请确保网络能正常访问github才能安装成功。是否继续？"),
+        );
+        if (!confirmed) return;
+        widget.name = t("正在安装 llama-cpp...");
+        widget.label = widget.name;
+        node.setDirtyCanvas?.(true, true);
+        try {
+            const response = await api.fetchApi(LLAMA_INSTALL_ROUTE, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ confirm: true }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result?.success) throw new Error(result?.message || `HTTP ${response.status}`);
+            widget.name = t("安装完成，请重启 ComfyUI");
+            widget.label = widget.name;
+            widget.callback = () => dependencyMessage(result.message, true);
+            dependencyMessage(`${result.message}\n\n${t("已安装：")}${result.wheel}`, true);
+        } catch (error) {
+            widget.name = t("安装失败，点击重试");
+            widget.label = widget.name;
+            dependencyMessage(`${t("llama-cpp-python 安装失败：")}\n${error?.message || error}\n\n${t("可前往发布页手动安装：")}\n${status.release_url}`);
+        }
+        node.setDirtyCanvas?.(true, true);
+    });
+    widget.serialize = false;
+    widget.options = { ...(widget.options || {}), serialize: false };
+    node._goohaiLlamaInstallWidget = widget;
+    requestAnimationFrame(() => applyPromptLayout(node, true));
 }
 
 function nextRandomSeed() {
@@ -197,6 +360,7 @@ function sync(node) {
         slot.label = `${t("图像")} ${number + 1}`;
         number += 1;
     }
+    syncSkillInput(node);
     node.setDirtyCanvas?.(true, true);
 }
 
@@ -204,10 +368,29 @@ app.registerExtension({
     name: "goohaitools.qwen_image_prompt_optimizer",
     async beforeRegisterNodeDef(nodeType, nodeData) {
         if (nodeData?.name !== NODE_NAME) return;
+        installBypassHook();
         installQueueSeedHook();
+        const originalConfigureNode = nodeType.prototype.configure;
+        nodeType.prototype.configure = function (config) {
+            // Core may restore all declared image slots and reorder widget inputs.
+            // Keep the saved order before clipboard links reconnect by slot index.
+            const inputNames = config?.inputs?.map((input) => input.name);
+            const result = originalConfigureNode.apply(this, arguments);
+            if (inputNames) {
+                const inputs = new Map(this.inputs.map((input) => [input.name, input]));
+                this.inputs = [
+                    ...inputNames.map((name) => inputs.get(name)).filter(Boolean),
+                    ...this.inputs.filter((input) => !inputNames.includes(input.name) && !isImageInput(input)),
+                ];
+            }
+            this._qwenImageScheduleSync?.();
+            return result;
+        };
+
         const originalCreated = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             originalCreated?.apply(this, arguments);
+            installLlamaDependencyButton(this);
             this._qwenImageSyncQueued = false;
             this._qwenImageScheduleSync = () => {
                 if (this._qwenImageSyncQueued) return;

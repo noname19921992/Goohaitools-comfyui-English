@@ -34,6 +34,16 @@ function localizeLabels(node, nodeName) {
 }
 
 const nodeNames = new Set([
+    "孤海外补画板可视化",
+    "加载kandinsky模型",
+    "Kandinsky图像超分",
+    "Minimax H3 图像高清修复 分块",
+    "H3TiledEncodeGH",
+    "H3TiledSampleGH",
+    "H3TiledFinishGH",
+    "💧图像颜色匹配",
+    "GoohaiDisplayAny",
+
     "孤海_ID信息",
     "孤海_ID证生成器",
     "KontextLoraSwitch",

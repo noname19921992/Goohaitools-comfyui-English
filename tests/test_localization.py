@@ -19,7 +19,10 @@ class LocalizationTests(unittest.TestCase):
                     continue
                 if any(isinstance(target, ast.Name) and target.id == "NODE_CLASS_MAPPINGS"
                        for target in statement.targets):
-                    registered.update(ast.literal_eval(key).replace(".", "_")
+                    constants = {n.targets[0].id: n.value.value for n in tree.body
+                                 if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+                                 and isinstance(n.value, ast.Constant)}
+                    registered.update((constants[key.id] if isinstance(key, ast.Name) else ast.literal_eval(key)).replace(".", "_")
                                       for key in statement.value.keys)
         self.assertEqual(set(translations), registered)
         for name in registered:

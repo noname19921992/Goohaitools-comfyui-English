@@ -1,5 +1,7 @@
 ﻿import os
 import hashlib
+import json
+import math
 import folder_paths
 import numpy as np
 import torch
@@ -34,13 +36,14 @@ class LoadImageGoohai:
                     "label_on": "开",
                     "label_off": "关",
                 }),
+                "crop": ("STRING", {"default": "", "hidden": True, "socketless": True}),
             },
         }
 
     RETURN_TYPES = ("IMAGE", "MASK", "STRING")
     RETURN_NAMES = ("图像", "遮罩", "文件名")
     FUNCTION = "load_image"
-    CATEGORY = "image"
+    CATEGORY = "💧孤海工具箱/图像"
 
     @staticmethod
     def _fix_orientation(img):
@@ -146,7 +149,7 @@ class LoadImageGoohai:
         value = str(image).strip()
         return not value or value == "无"
 
-    def load_image(self, image, 保留透明通道=False):
+    def load_image(self, image, 保留透明通道=False, crop=""):
         if self._is_empty_selection(image):
             return (None, None, "")
         try:
@@ -210,14 +213,10 @@ class LoadImageGoohai:
         clipspace_mask = None
         mask_source_img = clipspace_mask_img
         if is_output and "A" in img.getbands():
-            # The output PNG now carries the effective (filled) mask in its
-            # alpha channel. Keep the older paired mask for transparent source
-            # images, where the source alpha must not be mistaken for a mask.
-            source_is_transparent = False
-            if clipspace_source_img is not None and "A" in clipspace_source_img.getbands():
-                source_is_transparent = clipspace_source_img.getchannel("A").getextrema()[0] < 255
-            if not source_is_transparent:
-                mask_source_img = img
+            # The editor stores the final effective mask, including optional
+            # hole filling, directly in the output PNG alpha channel. Read it
+            # exactly like ComfyUI's official Load Image node.
+            mask_source_img = img
         if mask_source_img is not None and "A" in mask_source_img.getbands():
             alpha_np = np.array(mask_source_img.getchannel("A"), dtype=np.uint8)
             mask_np = alpha_np.astype(np.float32) / 255.0
@@ -312,10 +311,39 @@ class LoadImageGoohai:
             output_image = output_images[0]
             output_mask = output_masks[0]
 
+        bounds = self._crop_bounds(crop, image, w, h)
+        if bounds:
+            left, top, right, bottom = bounds
+            output_image = output_image[:, top:bottom, left:right, :].clone()
+            output_mask = output_mask[:, top:bottom, left:right].clone()
         return (output_image, output_mask, filename)
 
+    @staticmethod
+    def _crop_bounds(crop, image, width, height):
+        if not crop:
+            return None
+        try:
+            settings = json.loads(crop)
+        except (TypeError, ValueError):
+            return None
+        if not isinstance(settings, dict) or settings.get("image") != image:
+            return None
+        rect = settings.get("rect")
+        if not isinstance(rect, list) or len(rect) != 4 or not all(
+            isinstance(value, (int, float)) and math.isfinite(value) for value in rect
+        ):
+            return None
+        x, y, width_ratio, height_ratio = rect
+        if width_ratio <= 0 or height_ratio <= 0:
+            return None
+        left = min(width - 1, max(0, math.floor(x * width + .5)))
+        top = min(height - 1, max(0, math.floor(y * height + .5)))
+        right = min(width, max(left + 1, math.floor((x + width_ratio) * width + .5)))
+        bottom = min(height, max(top + 1, math.floor((y + height_ratio) * height + .5)))
+        return left, top, right, bottom
+
     @classmethod
-    def IS_CHANGED(cls, image, 保留透明通道=False):
+    def IS_CHANGED(cls, image, 保留透明通道=False, crop=""):
         if cls._is_empty_selection(image):
             return "empty"
         try:
@@ -325,6 +353,7 @@ class LoadImageGoohai:
         if not os.path.isfile(image_path):
             return "missing"
         m = hashlib.sha256()
+        m.update(str(crop).encode("utf-8"))
         try:
             with open(image_path, "rb") as f:
                 m.update(f.read())
@@ -333,7 +362,7 @@ class LoadImageGoohai:
         return m.hexdigest()
 
     @classmethod
-    def VALIDATE_INPUTS(cls, image, 保留透明通道=False):
+    def VALIDATE_INPUTS(cls, image, 保留透明通道=False, crop=""):
         return True
 
 

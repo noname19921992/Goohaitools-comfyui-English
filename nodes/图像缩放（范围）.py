@@ -24,13 +24,12 @@ class 图像缩放范围孤海:
     RETURN_TYPES = ("IMAGE", "MASK")
     RETURN_NAMES = ("图像", "遮罩")
     FUNCTION = "resize_image_range"
-    CATEGORY = "孤海工具箱"
+    CATEGORY = "💧孤海工具箱/图像"
     DESCRIPTION = "把图像与遮罩尺寸限制到指定范围 - 支持多种限制模式的高质量图像缩放"
     
     def resize_image_range(self, 图像=None, 遮罩=None, 限制模式="长边", 最小尺寸=1024, 最大尺寸=3000, 整除数=0):
-        # 检查至少有一个输入
         if 图像 is None and 遮罩 is None:
-            raise ValueError("错误: 至少需要输入图像或遮罩中的一个")
+            return (None, None)
         
         # 检查尺寸匹配
         if 图像 is not None and 遮罩 is not None:
