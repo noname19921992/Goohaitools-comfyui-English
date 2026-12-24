@@ -133,7 +133,6 @@ const english = {
     "[data-output-color]": "[data-output-color]",
     "[data-output-mode]": "[data-output-mode]",
     "[data-tool]": "[data-tool]",
-    "\\u8bf7\\u5148\\u5728\\u52a0\\u8f7d\\u56fe\\u50cf\\u8282\\u70b9\\u4e2d\\u9009\\u62e9\\u6216\\u4e0a\\u4f20\\u56fe\\u50cf\\u3002": "\\u8bf7\\u5148\\u5728\\u52a0\\u8f7d\\u56fe\\u50cf\\u8282\\u70b9\\u4e2d\\u9009\\u62e9\\u6216\\u4e0a\\u4f20\\u56fe\\u50cf\\u3002",
     "__ghm-": "__ghm-",
     "a": "a",
     "button": "button",
@@ -947,7 +946,25 @@ const english = {
     "输出 ": "Output ",
     "分块 ": "Tiles ",
     "行×": " rows × ",
-    "列": " columns"
+    "列": " columns",
+    "无法生成 PNG 数据": "Could not create PNG data",
+    "上传失败": "Upload failed",
+    "画笔": "Brush",
+    "橡皮擦": "Eraser",
+    "选框": "Marquee",
+    "绿色": "Green",
+    "鼠标右键左右拖动调整画笔大小": "Right-drag horizontally to resize the brush",
+    "反转": "Invert",
+    "清空": "Clear",
+    "保存遮罩": "Save Mask",
+    "加载中...": "Loading…",
+    "原图": "Original",
+    "图片加载失败": "Image loading failed",
+    "保存遮罩失败": "Failed to save mask",
+    "上传图像失败": "Failed to upload image",
+    "请先在加载图像节点中选择或上传图像。": "Select or upload an image in Load Image first.",
+    "🖌 遮罩编辑器": "🖌 Mask Editor",
+    "Shift=1:1/加选区 · Alt=减选区 · 框内拖动移动 · 外部单击取消": "Shift: square/add · Alt: subtract · Drag inside to move · Click outside to cancel"
 };
 
 export function t(text, parameters = {}) {

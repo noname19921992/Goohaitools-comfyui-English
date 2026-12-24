@@ -30,6 +30,12 @@ test("every literal custom UI translation has an English entry", () => {
         for (const match of source(name).matchAll(/\bt\("([^"\n]+)"/g)) {
             assert.ok(Object.hasOwn(english, match[1]), `${name}: ${match[1]}`);
         }
+        // Escaped Chinese literals used to bypass the toolbar translation check.
+        for (const line of source(name).split("\n")) {
+            if (/drawToolbarIcon\(|const tooltip = hit|data-act=|data-tool=/.test(line)) {
+                assert.doesNotMatch(line, /\\u[4-9][a-f\d]{3}/i, name);
+            }
+        }
     }
 });
 

@@ -437,7 +437,7 @@ function getEditorSources(value) {
 
 async function uploadCanvas(canvas, name, subfolder = "clipspace") {
     const blob = await canvasToBlob(canvas);
-    if (!blob) throw new Error("\u65e0\u6cd5\u751f\u6210 PNG \u6570\u636e");
+    if (!blob) throw new Error(t("无法生成 PNG 数据"));
     const file = new File([blob], name, { type: "image/png" });
     const body = new FormData();
     body.append("image", file);
@@ -445,7 +445,7 @@ async function uploadCanvas(canvas, name, subfolder = "clipspace") {
     body.append("subfolder", subfolder);
     body.append("overwrite", "true");
     const res = await api.fetchApi("/upload/image", { method: "POST", body });
-    if (!res.ok) throw new Error(`\u4e0a\u4f20\u5931\u8d25: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`${t("上传失败")}: HTTP ${res.status}`);
     return await res.json();
 }
 
@@ -457,7 +457,7 @@ async function uploadBlob(blob, name, subfolder = "clipspace") {
     body.append("subfolder", subfolder);
     body.append("overwrite", "true");
     const res = await api.fetchApi("/upload/image", { method: "POST", body });
-    if (!res.ok) throw new Error(`\u4e0a\u4f20\u5931\u8d25: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`${t("上传失败")}: HTTP ${res.status}`);
     return await res.json();
 }
 
@@ -584,7 +584,7 @@ function injectStyles() {
 .guhai-nodes2-load-toolbar{position:absolute;z-index:20;left:0;right:0;top:54px;width:auto;height:38px;box-sizing:border-box;display:block;pointer-events:none}
 .guhai-nodes2-load-toolbar button{flex:0 0 38px;width:38px;height:38px;padding:0;border:1.2px solid #788391;border-radius:50%;background:var(--guhai-node-button-bg,rgba(39,45,55,.94));box-shadow:0 2px 5px rgba(0,0,0,.28);color:#c1c5cd;font:700 11px/1 sans-serif;text-align:center;cursor:pointer;touch-action:none}
 .guhai-nodes2-load-toolbar button{position:absolute;top:0;transform:translateX(-50%);pointer-events:auto}
-.guhai-nodes2-load-toolbar button[data-action="upload"]{left:18%}
+.guhai-nodes2-load-toolbar button[data-action="upload"]{left:18%;font-size:9px}
 .guhai-nodes2-load-toolbar button[data-action="transparent"]{left:35%}
 .guhai-nodes2-load-toolbar button[data-action="mask"]{left:52%}
 .guhai-nodes2-load-toolbar button[data-action="transparent"]{font-size:9px}
@@ -680,23 +680,23 @@ class GoohaiMaskEditor {
             <div class="guhai-mask-toolbar">
                 <div class="guhai-mask-tools-left">
                     <div class="guhai-mask-segment">
-                        <button class="guhai-mask-btn active" data-tool="brush" title="B">\u753b\u7b14</button>
-                        <button class="guhai-mask-btn" data-tool="eraser" title="E">\u6a61\u76ae\u64e6</button>
-                        <button class="guhai-mask-btn" data-tool="marquee" title="M">\u9009\u6846</button>
+                        <button class="guhai-mask-btn active" data-tool="brush" title="B">${t("画笔")}</button>
+                        <button class="guhai-mask-btn" data-tool="eraser" title="E">${t("橡皮擦")}</button>
+                        <button class="guhai-mask-btn" data-tool="marquee" title="M">${t("选框")}</button>
                     </div>
-                    <button class="guhai-mask-swatch active" data-color="green" title="\u7eff\u8272"></button>
-                    <button class="guhai-mask-swatch" data-color="white" title="\u767d\u8272"></button>
-                    <button class="guhai-mask-swatch" data-color="black" title="\u9ed1\u8272"></button>
+                    <button class="guhai-mask-swatch active" data-color="green" title="${t("绿色")}"></button>
+                    <button class="guhai-mask-swatch" data-color="white" title="${t("白色")}"></button>
+                    <button class="guhai-mask-swatch" data-color="black" title="${t("黑色")}"></button>
                      <span class="guhai-mask-size">30px</span>
                 </div>
-                <div class="guhai-mask-brush-hint">\u9f20\u6807\u53f3\u952e\u5de6\u53f3\u62d6\u52a8\u8c03\u6574\u753b\u7b14\u5927\u5c0f</div>
+                <div class="guhai-mask-brush-hint">${t("鼠标右键左右拖动调整画笔大小")}</div>
                 <div class="guhai-mask-tools-right">
                     <button class="guhai-mask-icon-btn" data-act="undo" title="Ctrl+Z">\u21b6</button>
                     <button class="guhai-mask-icon-btn" data-act="redo" title="Ctrl+Shift+Z">\u21b7</button>
-                    <button class="guhai-mask-action" data-act="invert" title="Ctrl+I">\u53cd\u8f6c</button>
-                    <button class="guhai-mask-action" data-act="clear" title="X">\u6e05\u7a7a</button>
-                    <button class="guhai-mask-action" data-act="cancel" title="Esc">\u53d6\u6d88</button>
-                    <button class="guhai-mask-primary" data-act="save" title="Enter">\u4fdd\u5b58\u906e\u7f69</button>
+                    <button class="guhai-mask-action" data-act="invert" title="Ctrl+I">${t("反转")}</button>
+                    <button class="guhai-mask-action" data-act="clear" title="X">${t("清空")}</button>
+                    <button class="guhai-mask-action" data-act="cancel" title="Esc">${t("取消")}</button>
+                    <button class="guhai-mask-primary" data-act="save" title="Enter">${t("保存遮罩")}</button>
                 </div>
             </div>
             <div class="guhai-mask-stage">
@@ -733,7 +733,7 @@ class GoohaiMaskEditor {
                         <span class="guhai-mask-output-toggle" aria-hidden="true"></span>
                     </label>
                 </div>
-                <div class="guhai-mask-loading">\u52a0\u8f7d\u4e2d...</div>
+                <div class="guhai-mask-loading">${t("加载中...")}</div>
                 <div class="guhai-mask-frame">
                     <img draggable="false" />
                     <canvas class="guhai-mask-paint"></canvas>
@@ -886,7 +886,7 @@ class GoohaiMaskEditor {
             }
             this.maskModePaint = this.cloneCanvas(this.rawPaint);
             this.refreshMaskDisplay();
-            this.dims.textContent = `${editW} \u00d7 ${editH}${this.natural.sf < 1 ? `  (\u539f\u56fe ${this.natural.w} \u00d7 ${this.natural.h})` : ""}`;
+            this.dims.textContent = `${editW} × ${editH}${this.natural.sf < 1 ? `  (${t("原图")} ${this.natural.w} × ${this.natural.h})` : ""}`;
             this.layoutCropViewport();
             this.frame.style.display = "inline-block";
             this.loading.style.display = "none";
@@ -895,7 +895,7 @@ class GoohaiMaskEditor {
             this.updateToolbar();
         } catch (err) {
             this.loading.className = "guhai-mask-error";
-            this.loading.textContent = `\u56fe\u7247\u52a0\u8f7d\u5931\u8d25: ${err?.message || err}`;
+            this.loading.textContent = `${t("图片加载失败")}: ${err?.message || err}`;
         }
     }
 
@@ -1377,8 +1377,8 @@ class GoohaiMaskEditor {
         const marquee = this.tool === "marquee";
         this.sizeText.style.visibility = marquee ? "hidden" : "";
         this.hint.textContent = marquee
-            ? "Shift=1:1/\u52a0\u9009\u533a \u00b7 Alt=\u51cf\u9009\u533a \u00b7 \u6846\u5185\u62d6\u52a8\u79fb\u52a8 \u00b7 \u5916\u90e8\u5355\u51fb\u53d6\u6d88"
-            : "\u9f20\u6807\u53f3\u952e\u5de6\u53f3\u62d6\u52a8\u8c03\u6574\u753b\u7b14\u5927\u5c0f";
+            ? t("Shift=1:1/加选区 · Alt=减选区 · 框内拖动移动 · 外部单击取消")
+            : t("鼠标右键左右拖动调整画笔大小");
         this.updateCursor();
     }
 
@@ -2384,7 +2384,7 @@ class GoohaiMaskEditor {
             this.onSave(task, previewTask);
             this.close();
         } catch (err) {
-            alert(`\u4fdd\u5b58\u906e\u7f69\u5931\u8d25: ${err?.message || err}`);
+            alert(`${t("保存遮罩失败")}: ${err?.message || err}`);
         }
     }
 
@@ -2593,7 +2593,7 @@ function drawCircleIcon(ctx, x, y, label, hover) {
     ctx.font = "bold 10px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, x, y + 0.5);
+    ctx.fillText(label, x, y + 0.5, 32);
     ctx.restore();
 }
 
@@ -2624,7 +2624,7 @@ function drawToolbarIcon(ctx, x, y, label, hover, active = true, fillColor) {
     ctx.font = label.length > 3 ? "bold 9px sans-serif" : "bold 11px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, x, y + 0.5);
+    ctx.fillText(label, x, y + 0.5, 32);
     ctx.restore();
 }
 
@@ -2644,9 +2644,9 @@ function drawNodeMaskButtons(ctx, node, width, cy, hover) {
     const transparentOn = !!transparentWidget?.value;
     const hasMask = nodeHasMask(node);
     const fillColor = getNodeButtonFill(node);
-    drawToolbarIcon(ctx, xs[0], cy, "\u4e0a\u4f20", hover === "upload", false, fillColor);
+    drawToolbarIcon(ctx, xs[0], cy, t("上传"), hover === "upload", false, fillColor);
     drawToolbarIcon(ctx, xs[1], cy, transparentOn ? "RGBA" : "RGB", hover === "transparent", transparentOn, fillColor);
-    drawToolbarIcon(ctx, xs[2], cy, "\u906e\u7f69", hover === "mask", hasMask, fillColor);
+    drawToolbarIcon(ctx, xs[2], cy, t("遮罩"), hover === "mask", hasMask, fillColor);
 }
 
 function showNodeTooltip(text, event) {
@@ -3341,7 +3341,7 @@ async function uploadSelectedImageForNode(node, file) {
         body.append("type", "input");
         body.append("overwrite", "false");
         const res = await api.fetchApi("/upload/image", { method: "POST", body });
-        if (!res.ok) throw new Error(`\u4e0a\u4f20\u5931\u8d25: HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`${t("上传失败")}: HTTP ${res.status}`);
         const item = await res.json();
         const value = `${item.subfolder ? `${item.subfolder}/` : ""}${item.name || item.filename} [input]`;
         const imageWidget = findImageWidget(node);
@@ -3372,7 +3372,7 @@ function installLoadImagePaste(node) {
             // filename before the server resolves its final, unique filename.
             await uploadSelectedImageForNode(node, file);
         } catch (err) {
-            alert(`\u4e0a\u4f20\u56fe\u50cf\u5931\u8d25: ${err?.message || err}`);
+            alert(`${t("上传图像失败")}: ${err?.message || err}`);
         }
     };
 }
@@ -3418,7 +3418,7 @@ function installCanvasImageDropFallback() {
         event.stopPropagation();
         event.stopImmediatePropagation?.();
         uploadSelectedImageForNode(node, file).catch((err) => {
-            alert(`\u4e0a\u4f20\u56fe\u50cf\u5931\u8d25: ${err?.message || err}`);
+            alert(`${t("上传图像失败")}: ${err?.message || err}`);
         });
     }, { capture: true, passive: false });
 
@@ -3438,7 +3438,7 @@ function openUploadForNode(node) {
         try {
             await uploadSelectedImageForNode(node, file);
         } catch (err) {
-            alert(`\u4e0a\u4f20\u56fe\u50cf\u5931\u8d25: ${err?.message || err}`);
+            alert(`${t("上传图像失败")}: ${err?.message || err}`);
         }
     }, { once: true });
     input.click();
@@ -3472,9 +3472,9 @@ function installFloatingButtons(node) {
             node._guhaiMaskButtons = this._buttons;
             node._guhaiControlsWidgetDrawAt = performance.now();
             const fillColor = getNodeButtonFill(node);
-            drawToolbarIcon(ctx, xs[0], cy, "\u4e0a\u4f20", this._hover === "upload", false, fillColor);
+            drawToolbarIcon(ctx, xs[0], cy, t("上传"), this._hover === "upload", false, fillColor);
             drawToolbarIcon(ctx, xs[1], cy, transparentOn ? "RGBA" : "RGB", this._hover === "transparent", transparentOn, fillColor);
-            drawToolbarIcon(ctx, xs[2], cy, "\u906e\u7f69", this._hover === "mask", nodeHasMask(node), fillColor);
+            drawToolbarIcon(ctx, xs[2], cy, t("遮罩"), this._hover === "mask", nodeHasMask(node), fillColor);
         },
         mouse(event, pos, node) {
             let hit = null;
@@ -3483,7 +3483,7 @@ function installFloatingButtons(node) {
             }
             // Do not consume right-clicks; LiteGraph must open the node menu.
             if (event?.button === 2 || event?.which === 3) return false;
-            const tooltip = hit ? (hit === "upload" ? "\u4e0a\u4f20\u56fe\u50cf" : hit === "transparent" ? "\u4fdd\u7559\u900f\u660e\u901a\u9053" : "\u906e\u7f69\u7f16\u8f91") : "";
+            const tooltip = hit ? (hit === "upload" ? t("上传图像") : hit === "transparent" ? t("保留透明通道") : t("遮罩编辑")) : "";
             showNodeTooltip(tooltip, event);
             if (event.type === "pointermove" || event.type === "mousemove") {
                 if (hit !== this._hover) {
@@ -3542,7 +3542,7 @@ function installFloatingButtons(node) {
             if (controls) controls._hover = hit;
             this.setDirtyCanvas(true, true);
         }
-        const tooltip = hit ? (hit === "upload" ? "\u4e0a\u4f20\u56fe\u50cf" : hit === "transparent" ? "\u4fdd\u7559\u900f\u660e\u901a\u9053" : "\u906e\u7f69\u7f16\u8f91") : "";
+        const tooltip = hit ? (hit === "upload" ? t("上传图像") : hit === "transparent" ? t("保留透明通道") : t("遮罩编辑")) : "";
         showNodeTooltip(tooltip, event);
         if (origMouseMove) return origMouseMove.apply(this, arguments);
     };
@@ -3629,7 +3629,7 @@ function roundRect(ctx, x, y, w, h, r) {
 function openEditorForNode(node) {
     const imageWidget = findImageWidget(node);
     if (!imageWidget?.value) {
-        alert("\u8bf7\u5148\u5728\u52a0\u8f7d\u56fe\u50cf\u8282\u70b9\u4e2d\u9009\u62e9\u6216\u4e0a\u4f20\u56fe\u50cf\u3002");
+        alert(t("请先在加载图像节点中选择或上传图像。"));
         return;
     }
     const sources = getEditorSources(imageWidget.value);
@@ -3687,7 +3687,7 @@ function openEditorForNode(node) {
                 setTimeout(() => refreshNodes2MaskPreviews(), 100);
                 setTimeout(() => refreshNodes2MaskPreviews(), 1200);
             }).catch((err) => {
-                alert(`\u4fdd\u5b58\u906e\u7f69\u5931\u8d25: ${err?.message || err}`);
+                alert(`${t("保存遮罩失败")}: ${err?.message || err}`);
             }).finally(() => {
                 targetNode = currentNode();
                 targetNode._guhaiMaskEditorSavePending = false;
@@ -3761,7 +3761,7 @@ function installMaskEditorMenu(nodeType) {
     nodeType.prototype.getExtraMenuOptions = function (canvas, options) {
         origMenu?.apply(this, arguments);
         options.splice(2, 0, {
-            content: "\uD83D\uDD8C \u906e\u7f69\u7f16\u8f91\u5668",
+            content: t("🖌 遮罩编辑器"),
             className: "guhai-mask-menu-entry",
             callback: () => openEditorForNode(this),
         });
