@@ -12,7 +12,7 @@ New tools include Visual Outpaint, Image Color Match, Display Any GH, Kandinsky 
 
 The original creator's resources are primarily in Chinese:
 - [RunningHub workflows](https://www.runninghub.ai/user-center/2052600753469829122/webapp?inviteCode=rh-v1546)
-- [Youtube](www.youtube.com/@JunkunStudio)
+- [YouTube](https://www.youtube.com/channel/UCp-JXItSQ7LD9JXpKSgtLjg)
 
 
 An English-localized edition of Goohai's ComfyUI toolbox, with 105 registered backend nodes and custom frontend widgets. It covers image loading and batch processing, DPI-aware saving, masks, face alignment, ID photos, print layouts, colors, image/video comparison, and Qwen Image tools.
