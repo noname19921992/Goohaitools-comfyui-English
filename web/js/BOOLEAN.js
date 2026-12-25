@@ -87,7 +87,7 @@ function buildCustomSwitch(node) {
 
     function syncDom() {
         if (!domLabel || !domToggle) return;
-        domLabel.textContent = labelText === "开关" ? t("开关") : labelText;
+        domLabel.textContent = t(labelText);
         domToggle.dataset.on = String(isOn);
         domToggle.setAttribute("aria-checked", String(isOn));
     }
@@ -139,13 +139,14 @@ function buildCustomSwitch(node) {
             event.stopPropagation();
             const input = document.createElement("input");
             input.className = "ghb-dom-edit";
-            input.value = labelText;
+            const displayedLabel = t(labelText);
+            input.value = displayedLabel;
             domLabel.replaceWith(input);
             input.focus();
             input.select();
             const finish = () => {
                 if (!input.isConnected) return;
-                labelText = input.value.trim() || "开关";
+                if (input.value !== displayedLabel) labelText = input.value.trim() || "开关";
                 node.properties = node.properties || {};
                 node.properties.guhai_label = labelText;
                 input.replaceWith(domLabel);

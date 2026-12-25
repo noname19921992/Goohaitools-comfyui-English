@@ -167,3 +167,28 @@ test("Chinese restores saved English labels and language events update existing 
     delete app.graph;
     delete app.ui.settings.addEventListener;
 });
+
+test("saved slider labels and widget hints follow locale without changing workflow data", async () => {
+    const definitions = JSON.parse(readFileSync(new URL("../locales/en/nodeDefs.json", import.meta.url), "utf8"));
+    const api = { fetchApi: async () => ({ ok: true, json: async () => ({ en: { nodeDefs: definitions } }) }) };
+    new Function("app", "api", "t", withoutImports(source("goohai_localization.js")))(app, api, t);
+    await extension.init();
+    class Node {}
+    const type = "GH_CropRestore";
+    const name = "颜色还原强度";
+    extension.beforeRegisterNodeDef(Node, { name: type, input: { required: {
+        [name]: ["FLOAT", { tooltip: "颜色还原说明" }],
+    } } });
+    const node = new Node();
+    node.widgets = [{ name, value: 0.7 }];
+    for (const language of ["en", "zh", "en"]) {
+        locale = language;
+        node.onConfigure();
+        assert.equal(node.widgets[0].tooltip, locale === "en"
+            ? definitions[type].inputs[name].tooltip : "颜色还原说明");
+        assert.equal(node.widgets[0].value, 0.7);
+        assert.equal(t("最大采样尺寸"), locale === "en" ? "Max Sampling Size" : "最大采样尺寸");
+        assert.equal(t("我的参数"), "我的参数");
+        assert.equal(t("constructor"), "constructor");
+    }
+});

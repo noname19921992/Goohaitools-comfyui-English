@@ -4,6 +4,29 @@ import { t } from "./goohai_i18n.js";
 
 let nodeTranslations = {};
 const localizedLabels = new WeakMap();
+const inputSettings = new Map();
+
+function localizeWidgetText(node, name) {
+    const settings = inputSettings.get(name);
+    const english = String(app.ui.settings.getSettingValue("Comfy.Locale") || "en").startsWith("en");
+    for (const widget of node.widgets || []) {
+        const options = settings?.[widget.name]?.[1];
+        if (!options) continue;
+        if (options.tooltip) {
+            const translated = nodeTranslations[name]?.inputs?.[widget.name]?.tooltip;
+            widget.tooltip = english && translated ? translated : options.tooltip;
+        }
+        if (options.placeholder) {
+            const placeholder = t(options.placeholder);
+            if (widget.inputEl) widget.inputEl.placeholder = placeholder;
+            if (widget.options) widget.options.placeholder = placeholder;
+        }
+        if (widget.options && options.label_on) widget.options.on = t(options.label_on);
+        if (widget.options && options.label_off) widget.options.off = t(options.label_off);
+    }
+    node._gs?.syncDom?.();
+    if (name === "布尔孤海") node._guhaiSyncUI?.();
+}
 
 function setDisplayLabel(target, translation) {
     const previous = localizedLabels.get(target);
@@ -152,17 +175,21 @@ app.registerExtension({
     setup() {
         app.ui.settings.addEventListener("Comfy.Locale.change", () => {
             for (const node of app.graph?._nodes || []) {
-                if (nodeNames.has(node.type)) localizeLabels(node, node.type);
+                if (!nodeNames.has(node.type)) continue;
+                localizeLabels(node, node.type);
+                localizeWidgetText(node, node.type);
             }
             app.graph?.setDirtyCanvas(true, true);
         });
     },
     beforeRegisterNodeDef(nodeType, nodeData) {
         if (!nodeNames.has(nodeData.name)) return;
+        inputSettings.set(nodeData.name, { ...nodeData.input?.required, ...nodeData.input?.optional });
         const originalCreated = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             const result = originalCreated?.apply(this, arguments);
             localizeLabels(this, nodeData.name);
+            localizeWidgetText(this, nodeData.name);
             for (const widget of this.widgets || []) {
                 if (widget.type !== "combo") continue;
                 const originalLabel = widget.options?.getOptionLabel;
@@ -178,6 +205,7 @@ app.registerExtension({
         nodeType.prototype.onConfigure = function () {
             const result = originalConfigure?.apply(this, arguments);
             localizeLabels(this, nodeData.name);
+            localizeWidgetText(this, nodeData.name);
             return result;
         };
         const originalDraw = nodeType.prototype.onDrawForeground;

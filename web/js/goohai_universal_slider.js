@@ -198,7 +198,8 @@ function showSettings(node) {
     addRow(t("最大值"), maxI);
     const stepI = mkInp("number", p.sliderStep, { step: "any", min: "0.0001" });
     addRow(t("步长"), stepI);
-    const lblI = mkInp("text", p.sliderLabel);
+    const displayedLabel = t(p.sliderLabel);
+    const lblI = mkInp("text", displayedLabel);
     addRow(t("显示名称"), lblI);
 
     const btns = document.createElement("div");
@@ -215,7 +216,7 @@ function showSettings(node) {
         let mn    = parseFloat(minI.value);
         let mx    = parseFloat(maxI.value);
         let step  = parseFloat(stepI.value);
-        let label = (lblI.value || "").trim() || "值";
+        const label = lblI.value === displayedLabel ? p.sliderLabel : lblI.value.trim() || "值";
         let color = clrI.value;
 
         if (isNaN(mn)) mn = 0;
@@ -306,7 +307,7 @@ function setupSliderDom(node) {
         const p = node.properties;
         const isInt = p.sliderType === "int";
         const value = calcValue(g.widget.value, p.sliderMin, p.sliderMax, p.sliderStep, isInt);
-        label.textContent = p.sliderLabel === "值" ? t("值") : p.sliderLabel;
+        label.textContent = t(p.sliderLabel);
         number.textContent = fmt(value, isInt);
         range.min = String(p.sliderMin);
         range.max = String(p.sliderMax);

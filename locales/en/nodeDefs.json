@@ -3666,7 +3666,8 @@
         "name": "Background Image"
       },
       "颜色还原强度": {
-        "name": "Color Restoration Strength"
+        "name": "Color Restoration Strength",
+        "tooltip": "Match the brightness and colors of the returned crop to the original region. Set to 0 to disable."
       }
     },
     "outputs": {

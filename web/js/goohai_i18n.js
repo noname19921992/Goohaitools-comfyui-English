@@ -964,13 +964,29 @@ const english = {
     "上传图像失败": "Failed to upload image",
     "请先在加载图像节点中选择或上传图像。": "Select or upload an image in Load Image first.",
     "🖌 遮罩编辑器": "🖌 Mask Editor",
-    "Shift=1:1/加选区 · Alt=减选区 · 框内拖动移动 · 外部单击取消": "Shift: square/add · Alt: subtract · Drag inside to move · Click outside to cancel"
+    "Shift=1:1/加选区 · Alt=减选区 · 框内拖动移动 · 外部单击取消": "Shift: square/add · Alt: subtract · Drag inside to move · Click outside to cancel",
+    "最大采样尺寸": "Max Sampling Size",
+    "最小采样尺寸": "Min Sampling Size",
+    "采样尺寸": "Sampling Size",
+    "采样步数": "Sampling Steps",
+    "重绘幅度": "Denoise Strength",
+    "引导强度": "Guidance Strength",
+    "阻断": "Block",
+    "通过": "Pass Through",
+    "开": "On",
+    "关": "Off",
+    "包含子文件夹": "Include Subfolders",
+    "请输入字符串": "Enter a string",
+    "分隔符，默认为空格": "Separator (default: space)",
+    "例如: a+b*c, round(c/a)": "Example: a+b*c, round(c/a)",
+    "例如: (a+c-d*f)//2": "Example: (a+c-d*f)//2"
 };
 
 export function t(text, parameters = {}) {
+    if (typeof text !== "string") return text ?? "";
     const locale = app.ui.settings.getSettingValue("Comfy.Locale") || "en";
     const translated = String(locale).toLowerCase().startsWith("en")
-        ? (english[text] ?? text)
+        ? (Object.hasOwn(english, text) ? english[text] : text)
         : text;
     return translated.replace(/\{(\w+)\}/g, (match, key) => parameters[key] ?? match);
 }

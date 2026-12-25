@@ -485,7 +485,7 @@ app.registerExtension({
                     previewBox.appendChild(createSelectedBadge());
                 }
 
-                previewBox.title = firstItem.prompt || firstItem.title || "";
+                previewBox.title = firstItem.prompt || t(firstItem.title || "");
             }
 
             // ==================== 渲染画廊 ====================
@@ -563,7 +563,7 @@ app.registerExtension({
                         card.appendChild(badge);
                     }
 
-                    card.title = item.prompt || item.title;
+                    card.title = item.prompt || t(item.title || "");
 
                     if (item._isSel) {
                         card.appendChild(createCheckmark());
