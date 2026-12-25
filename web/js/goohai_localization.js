@@ -2,20 +2,49 @@ import { app } from "../../../scripts/app.js";
 import { api } from "../../../scripts/api.js";
 import { t } from "./goohai_i18n.js";
 
+// ComfyUI can cache /i18n across extension updates until the server restarts.
+const fallbackHints = {
+    "QwenImagePromptOptimizer": {
+        "自定义skill": "Supply a skill or instruction as the system prompt. Leave empty to use the built-in prompt."
+    },
+    "孤海Seg次序过滤": {
+        "分组阈值": "Grouping tolerance as a percentage of average width or height, depending on sort direction.",
+        "masks": "Sort by the largest connected region but keep each complete mask. Seg takes priority.",
+        "舍弃因子": "Set to zero to disable filtering. Nonzero values exclude edge regions before estimating the reference size.",
+        "合并遮罩": "Combine filtered masks. Segments stay separate."
+    },
+    "TextEncodeQwenImage21GH": {
+        "mask": "Local sampling mask for image 1: white regions are edited; black regions are protected."
+    },
+    "GH_ImageVideoComparer": {
+        "media_a": "Image or Video A (Optional)",
+        "media_b": "Image or Video B (Optional)"
+    },
+    "GH_CropRestore": {
+        "颜色还原强度": "Match the brightness and colors of the returned crop to the original region. Set to 0 to disable."
+    },
+    "Minimax H3 图像高清修复 分块": {
+        "视觉编码尺寸": "Set the short edge for VAE encoding. Match Tile keeps the tile size.",
+        "释放模型": "Unload models after restoration while retaining conditioning and tile caches.",
+        "模型": "Use the connected model with any enabled LoRAs.",
+        "CLIP": "A connected CLIP overrides the selection.",
+        "VAE": "A connected VAE overrides the selection."
+    },
+    "💧图像颜色匹配": {
+        "遮罩": "Sample above a 0.5 threshold and feather 5 pixels inward. Preserve colors outside the mask.",
+        "方法": "Precise corrects small offsets and scale differences while preserving target structure and texture."
+    }
+};
+
 let nodeTranslations = {};
 const localizedLabels = new WeakMap();
 const inputSettings = new Map();
 
 function localizeWidgetText(node, name) {
     const settings = inputSettings.get(name);
-    const english = String(app.ui.settings.getSettingValue("Comfy.Locale") || "en").startsWith("en");
     for (const widget of node.widgets || []) {
         const options = settings?.[widget.name]?.[1];
         if (!options) continue;
-        if (options.tooltip) {
-            const translated = nodeTranslations[name]?.inputs?.[widget.name]?.tooltip;
-            widget.tooltip = english && translated ? translated : options.tooltip;
-        }
         if (options.placeholder) {
             const placeholder = t(options.placeholder);
             if (widget.inputEl) widget.inputEl.placeholder = placeholder;
@@ -47,9 +76,16 @@ function setDisplayLabel(target, translation) {
 
 function localizeLabels(node, nodeName) {
     const definition = nodeTranslations[nodeName.replaceAll(".", "_")];
+    const settings = inputSettings.get(nodeName);
+    const english = String(app.ui.settings.getSettingValue("Comfy.Locale") || "en").toLowerCase().startsWith("en");
     for (const target of [...(node.widgets || []), ...(node.inputs || [])]) {
         const input = definition?.inputs?.[target.name?.replaceAll(".", "_")];
         setDisplayLabel(target, input?.name);
+        const original = settings?.[target.name]?.[1]?.tooltip;
+        if (original) {
+            const hint = english ? input?.tooltip || fallbackHints[nodeName]?.[target.name] || original : original;
+            if (target.tooltip !== hint) target.tooltip = hint;
+        }
     }
     for (const [index, output] of (node.outputs || []).entries()) {
         setDisplayLabel(output, definition?.outputs?.[String(index)]?.name);

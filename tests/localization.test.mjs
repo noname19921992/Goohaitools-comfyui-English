@@ -192,3 +192,32 @@ test("saved slider labels and widget hints follow locale without changing workfl
         assert.equal(t("constructor"), "constructor");
     }
 });
+
+test("all input hints survive stale server translations and widget restoration", async () => {
+    const definitions = JSON.parse(readFileSync(new URL("../locales/en/nodeDefs.json", import.meta.url), "utf8"));
+    const api = { fetchApi: async () => ({ ok: true, json: async () => ({ en: { nodeDefs: {} } }) }) };
+    new Function("app", "api", "t", withoutImports(source("goohai_localization.js")))(app, api, t);
+    await extension.init();
+    for (const [type, def] of Object.entries(definitions)) {
+        for (const [name, input] of Object.entries(def.inputs || {})) {
+            if (!input.tooltip) continue;
+            class Node {}
+            const original = "中文提示";
+            extension.beforeRegisterNodeDef(Node, { name: type, input: { optional: {
+                [name]: ["FLOAT", { tooltip: original }],
+            } } });
+            const node = new Node();
+            node.widgets = [{ name }];
+            node.inputs = [{ name }];
+            node.onNodeCreated();
+            for (const language of ["en", "zh", "en"]) {
+                locale = language;
+                node.widgets[0].tooltip = original;
+                node.onDrawForeground();
+                for (const target of [node.widgets[0], node.inputs[0]]) {
+                    assert.equal(target.tooltip, locale === "en" ? input.tooltip : original, type + "/" + name);
+                }
+            }
+        }
+    }
+});
